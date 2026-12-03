@@ -2,92 +2,142 @@
 
 [English](../../README.md) | [한국어](README.ko.md) | **日本語** | [简体中文](README.zh-Hans.md) | [繁體中文](README.zh-Hant.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
 
-**9言語**にわたるAI特有の定型表現や英語直訳の翻訳調を取り除くエージェントスキルパックです。外部依存なしの **Pythonチェッカー** と単一バイナリの **Rust CLI** の両方を同梱しています。
+**9言語 × 7ジャンル**にわたるAI特有の定型表現や英語直訳の翻訳調を取り除くエージェントスキルパックです。外部依存なしの **Pythonチェッカー** と単一バイナリの **Rust CLI** の両方を同梱しています。
 
-`en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
+- **9言語**: `en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
+- **7ジャンル**: `ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
 **Claude Code**、**Codex**、**Antigravity CLI**、**Cursor** に対応しています。[Yardlet](https://github.com/zzunkie/yardlet) の9言語製品サイトと117本の多言語ブログ記事を推敲する過程で開発し、各言語圏の開発者コミュニティで議論されているAI文体パターンを取り入れました。
 
 ## 仕組み
 
-単語を機械的に一括置換するのではなく、3段階のレビューサイクルで文章を整えます。
+単語を機械的に一括置換したり、すべての文章を一律に無機質なトーンへ削ったりはしません。**各ジャンルの目的を残したままAI特有のクセだけを取り除く**設計です。たとえばSNS投稿（`sns`）では読者とのやり取り自体を消すのではなく、テンプレ的なコメント誘導を本文の文脈に沿った具体的な問いかけに置き換えます。提案書・スライド（`deck`）では言い訳じみた免責文を簡潔な事実の注記1行へ整えます。
 
-1. **事前スキャン (`scan`)**: PythonまたはRustのチェッカーがファイルを読み込み（コードブロックとインラインコードは自動スキップ）、`warn`（確度の高いAI定型表現、英語直訳、地域用語の混入）と `info`（文脈次第で見直す文体ヒント）を行番号付きで出力します。ファイル自体は書き換えません。
-2. **エージェントによる書き直し**: コーディングエージェントがスキャン結果と対象言語の [`rules/<lang>.md`](../../rules/ja.md) を照らし合わせ、ネイティブの開発者が最初から書いたような自然な文章へ整えます。
-3. **事後スキャンと不変条件チェック (`scan` + `fidelity`)**: 再度 `scan` を実行して残存警告を確認し、`fidelity <原文> <修正後>` で数値、URL、脚注、コードブロック、YAMLの `slug`/`date`、JSONキー、`{n}` プレースホルダーが崩れていないか検証します。違反があれば終了コード `1` を返すため、CIやpre-commitフックの品質ゲートにも組み込めます。
+3段階のループで文章を整えます。
+
+1. **事前スキャン (`scan`)**: PythonまたはRustのチェッカーがファイルを読み込み（コードブロックとインラインコードは自動スキップ）、`warn`（確度の高いAI定型表現、英語直訳、地域用語の混入、ジャンル固有の定型句）と `info`（文脈次第で見直す文体ヒント）を行番号付きで出力します。ファイル自体は書き換えません。
+2. **ジャンル対応のエージェント書き直し**: コーディングエージェントがスキャン結果とあわせて、対象言語の [`rules/<lang>.md`](../../rules/ja.md) と対象ジャンルの [`genres/<genre>.md`](../../genres/ui.md) を参照し、言語と媒体に合う自然な文章へ書き直します。
+3. **事後スキャンと不変条件チェック (`scan` + `fidelity`)**: `scan --lang <code|auto> --genre <genre>` を再実行して残存警告を確認し、`fidelity <原文> <修正後>` で数値、URL、脚注、コードブロック、YAMLの `slug`/`date`、JSONキー、`{n}` プレースホルダーが崩れていないか検証します。違反があれば終了コード `1` を返すため、CIやpre-commitフックの品質ゲートにも組み込めます。
 
 ## 推敲例
 
-以下の例はいずれも、事実・範囲・数値をそのまま維持しながら（`fidelity` PASS）、AI特有の定型表現や翻訳調だけを取り除いたものです。
+以下の例はいずれも、事実・範囲・数値をそのまま維持しながら（`fidelity` PASS）、各ジャンルの目的に合わせてトーンを整えたものです。
 
-### 1. 製品紹介・UIコピー（英語直訳の翻訳調を解消）
+### 1. 製品UIコピー (`--genre ui`)
 
 修正前:
 
 ```text
-あなたのMac上で、フックやラッパーを使わずに複数のエージェントCLIをシームレスに並列実行することができます。
-既存の設定ファイルに書き込まずにそのまま動かす機能を提供しています。
+見出し: あなたの開発環境をシームレスに統合する、画期的なワークスペース。
+空の状態: プロジェクトがまだ存在しません。今すぐ新しいプロジェクトを作成して、効率的なワークフローを活用してみてはいかがでしょうか！
+エラー: 予期しないエラーが発生いたしました。恐れ入りますが、しばらくしてからもう一度お試しください。
 ```
 
 修正後:
 
 ```text
-手元のMacで複数のエージェントCLIをそのまま並列実行します。
-フックやラッパーは挟まず、既存の設定ファイルにも一切書き込みません。
+見出し: 軽く、設定を汚さずに複数のエージェントを並べられるワークスペース。
+空の状態: プロジェクトはまだありません。フォルダを開いて最初の作業を始めましょう。
+エラー: リクエストを保存できませんでした。少し待ってからもう一度試してください。
 ```
 
-変更理由: 英語直訳の「`あなたの`」、誇張語（`シームレス`）、冗長な述語（`することができます`・`を提供しています`）を削り、動作と制約を2文に整理しました。
+変更理由: 英語直訳の「`あなたの`」や誇張語（`シームレス`、`画期的な`）、曖昧な勧め文句（`を活用してみては`）、過剰に堅苦しいエラー文（`予期しないエラーが発生いたしました`）を削り、起きた事象と次の操作をすぐ分かる形に整えました。
 
-### 2. 技術ブログ段落（LLM調の文章を実務者の語り口へ）
+### 2. SNS投稿 (`--genre sns` · LinkedIn, X, Threads)
 
-修正前 (`draft-blog.md`):
+修正前 (`sns-draft.md`):
 
 ```text
-キャッシュヒット率さえ高ければ、トークンコストは自然と抑えられると思われがちではないでしょうか。
-しかし8日間のセッションログを集計すると、意外な傾向が浮き彫りになりました。
-全トークンの98%がキャッシュ読み込みだったにもかかわらず、コスト全体に占める割合は52%にとどまっています。
-結論として、コストを左右するのは単なるヒット率の高さではなく、キャッシュミス時に発生する高額な書き込み単価です。
+正直に言います。🚀
+チームの生産性を下げているのは、単なる業務量ではなく無駄な定例会議です。
+
+結論として、週4回の定例会議を非同期ドキュメントに切り替えたことで、1人あたり週3時間の削減を実現することができます。明確なルールが不可欠と言えるでしょう。
+✨ アジェンダのない会議はすぐ中止する
+✨ 決定事項は5行のドキュメントにまとめる
+✨ 追加の質問はドキュメントのスレッドで完結させる
+
+ツールより仕組みが大事です。あなたのチームではどうですか？コメントで教えてください！👇
 ```
 
 チェッカーの検出結果:
 
 ```text
-$ humanize-check scan --lang ja draft-blog.md
-draft-blog.md:1 [ja/JA-05/warn] 'ではないでしょうか' -> 結論を避けるAI特有の曖昧な文末表現。
-draft-blog.md:2 [ja/JA-01/warn] '浮き彫り' -> AI定型語・誇張表現。
-draft-blog.md:4 [ja/JA-01/warn] '結論として' -> AI定型語・誇張表現。
-draft-blog.md:4 [ja/JA-07/warn] '単なるヒット率の高さではなく' -> 「単なるXではなくY」の定型対比構文; 要点を直接記述。
-Summary: 4 warn, 0 info across 1 file(s).
+$ humanize-check scan --lang ja --genre sns sns-draft.md
+sns-draft.md:1 [ja/GENRE-SNS-02/warn] '正直に言います' -> Theatrical SNS opener; open directly with the concrete event, result, or observation.
+sns-draft.md:2 [ja/JA-07/warn] '単なる業務量ではなく' -> 「単なるXではなくY」の定型対比構文; 要点を直接記述。
+sns-draft.md:4 [ja/JA-01/warn] '結論として' -> AI定型語・誇張表現。
+sns-draft.md:4 [ja/JA-01/warn] '不可欠' -> AI定型語・誇張表現。
+sns-draft.md:4 [ja/JA-01/warn] 'と言えるでしょう' -> AI定型語・誇張表現。
+sns-draft.md:4 [ja/JA-02/warn] 'することができます' -> 冗長な翻訳調述語。
+sns-draft.md:9 [ja/GENRE-SNS-01/warn] 'コメントで教えてください' -> Copy-paste CTA cliché; keep engagement by replacing it with a specific question tied to the post.
+sns-draft.md:9 [ja/JA-03/info] 'あなたの' -> 英語直訳の「あなたの」; 文脈上不要なら省略または言い換えを検討。
+Summary: 7 warn, 1 info across 1 file(s).
 ```
 
-[`rules/ja.md`](../../rules/ja.md) に沿って書き直した結果 (`final-blog.md`、同じ3文構成・同じ数値):
+[`rules/ja.md`](../../rules/ja.md) と [`genres/sns.md`](../../genres/sns.md) に沿って書き直した結果 (`sns-final.md`):
 
 ```text
-キャッシュヒット率が高ければトークンコストも低く抑えられると思いがちですが、8日間のセッションログを集計すると結果は違いました。
-全トークンの98%はキャッシュ読み込みだったものの、コスト全体に占める割合は52%にとどまりました。
-ヒット率が高くても、キャッシュが外れたときの書き込み単価のほうがはるかに高いためです。
+週4回の定例会議を短い非同期ドキュメントに置き換えたら、1人あたり週3時間が空きました。
+
+ルールは三つだけです。アジェンダがない会議は開かない、決定事項は5行のドキュメントに書く、追加の質問はそのスレッドで済ませる。
+
+会議を減らしたことで意思決定もすぐ速くなりました。定例会議を見直すとき、どの会議から削りましたか？
 ```
 
-変更理由: 曖昧な問いかけ（`ではないでしょうか`）、大げさな動詞（`浮き彫り`）、定型の締め（`結論として`）と対比構文（`単なる〜ではなく`）を除き、数値（`8`・`98%`・`52%`）と論理をそのまま3文にまとめました。
+変更理由: 芝居がかった導入（`正直に言います。🚀`）、絵文字箇条書き、定型対比やAI語尾（`単なる〜ではなく`、`結論として`、`と言えるでしょう`）を除き、読者との対話を消す代わりにテンプレ誘導（`コメントで教えてください！`）を投稿内容に即した具体的な質問へ置き換えました。
 
 修正後の検証:
 
 ```text
-$ humanize-check scan --lang ja --strict final-blog.md
+$ humanize-check scan --lang ja --genre sns --strict sns-final.md
 PASS: 0 findings across 1 file(s).
 
-$ humanize-check fidelity draft-blog.md final-blog.md
+$ humanize-check fidelity sns-draft.md sns-final.md
 PASS: fidelity invariants preserved.
 ```
 
+### 3. 提案書・スライド (`--genre deck`)
+
+修正前:
+
+```text
+タイトル: 夜間多言語CS空白の解消: 24時間AI一次対応の導入効果
+本文: 09:00-18:00の運用体制では海外からの問い合わせの51%が翌朝まで保留されています。本提案では予約確認や規定案内など定型問い合わせの41%をシームレスに自動化し、業務効率を高める仕組みを提供しています。
+脚注: 注記: 数値は直近4か月の標本に基づく試算であり、本番保証値ではありません。2週間の連携期間はデータ準備状況により変動する可能性があります。
+```
+
+修正後:
+
+```text
+タイトル: 海外問い合わせの51%は営業時間外に届きます。定型41%をAIが即座に一次対応します。
+本文: 09:00-18:00の運用体制では夜間の問い合わせが翌朝まで残ります。予約確認や規定案内のような定型対応は、AIが時間帯を問わずその場で返答します。
+脚注: 直近4か月の問い合わせ標本 · 標準連携2週間。
+```
+
+変更理由: コロン区切りの副題をひと目で伝わる結論見出しに変え、誇張表現（`シームレス`、`を提供しています`）と防御的な免責文（`本番保証値ではありません`、`変動する可能性があります`）を事実ベースの短い脚注1行へ整理しました。
+
+他8言語の3ジャンル別ネイティブ推敲例は、先頭の言語リンクにある各多言語READMEに収録しています。
+
+## 対応ジャンル (`--genre`)
+
+| ジャンル | ガイド | 残す目的 | 取り除くAI表現 |
+| --- | --- | --- | --- |
+| `ui` | [genres/ui.md](../../genres/ui.md) | 短いラベル、明確な次の操作 | 直訳UI表現、過剰に堅いエラー文、応援調の空状態コピー |
+| `sns` | [genres/sns.md](../../genres/sns.md) | 会話的な語り口、文脈に沿った問いかけ | 芝居がかった導入、絵文字箇条書き、定型対比、テンプレコメント誘導 |
+| `deck` | [genres/deck.md](../../genres/deck.md) | ひと目で伝わる主張、事実ベースの前提注記 | コロン副題タイトル、言い訳調の免責文、空疎なB2Bバズワード |
+| `blog` | [genres/blog.md](../../genres/blog.md) | 書き手の視点、筋道と実測値 | 教科書調の前置き、無生物主語、無理やりなまとめ段落 |
+| `email` | [genres/email.md](../../genres/email.md) | 丁寧なトーン、明確な依頼内容と期限 | 定型冒頭挨拶、過度にへりくだった結び文句 |
+| `report` | [genres/report.md](../../genres/report.md) | 結論ファースト（BLUF）、担当者と期日 | 曖昧な評価表現（`全体的に良好な成果`）、受動態の責任回避 |
+| `docs` | [genres/docs.md](../../genres/docs.md) | 正確なコマンド、デフォルト値、制約条件 | 宣伝調の形容詞（`強力で直感的な`）、動機づけの前置き |
+
 ## 同梱ファイル
 
-- [`SKILL.md`](../../SKILL.md): 共通の編集不変条件（数値の捏造禁止、コードフェンス・Markdownフロントマター・URL・脚注・JSONキーの保持）と言語別ルーティング定義。
-- [`rules/patterns.json`](../../rules/patterns.json): PythonとRustで完全共有する **59個の正規表現ルール**（共通3個＋9言語別56個）の単一ソース。
-- [`rules/<lang>.md`](../../rules/ja.md): 9言語それぞれの頻出AI表現、英語直訳、地域用語（`zh-Hant` 台湾用語 vs. `zh-Hans`、`pt-BR` vs. 欧州ポルトガル語）、文構造の書き換えガイド。
+- [`SKILL.md`](../../SKILL.md): 共通の編集不変条件（数値の捏造禁止、コードフェンス・Markdownフロントマター・URL・脚注・JSONキーの保持）と9言語 × 7ジャンルルーティング定義。
+- [`rules/patterns.json`](../../rules/patterns.json): PythonとRustで完全共有する **66個の正規表現ルール**（ジャンル別7個を含む共通10個＋9言語別56個）の単一ソース。
+- [`rules/<lang>.md`](../../rules/ja.md) & [`genres/<genre>.md`](../../genres/ui.md): 各言語・各文書ジャンルごとの書き換えガイド。
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py): 標準ライブラリのみで動作するPython 3 CLI。インストール不要ですぐ使えます。
 - `cli/` (`humanize-check`): `rules/patterns.json` をコンパイル時に埋め込む単体Rust CLI（依存は `regex`、`serde`、`serde_json` のみ）。Python版との出力一致をCIで検証しています。
-- `install.sh`: `~/.agents/skills/humanize-multilingual` へスキルを配置し、検出した各エージェントのスキルディレクトリにシンボリックリンクを作成します（`--uninstall` で一括削除）。
+- `install.sh`: `~/.agents/skills/humanize-multilingual` へスキル（`SKILL.md`、`rules/`、`genres/`、`scripts/`）を配置し、検出した各エージェントのスキルディレクトリにシンボリックリンクを作成します（`--uninstall` で一括削除）。
 
 ## クイックスタート
 
@@ -102,11 +152,9 @@ cd humanize-multilingual
 インストール後、コーディングエージェントに `humanize-multilingual` スキルでファイルやロケールフォルダの推敲を依頼するか、Pythonチェッカーを直接実行します。
 
 ```bash
-# ファイルまたはディレクトリをスキャン（パスと文字種から言語を自動判定）
-python3 scripts/check_humanize.py scan path/to/posts/
-
-# 言語を指定してJSON形式で出力
-python3 scripts/check_humanize.py scan --lang ja --json i18n/ja.json
+# 言語とジャンルを指定してファイルまたはディレクトリをスキャン
+python3 scripts/check_humanize.py scan --lang ja --genre sns post.md
+python3 scripts/check_humanize.py scan --lang auto --genre ui i18n/
 
 # 修正前後で不変条件が保たれているか検証
 python3 scripts/check_humanize.py fidelity original.md rewritten.md
@@ -114,23 +162,21 @@ python3 scripts/check_humanize.py fidelity original.md rewritten.md
 
 ### 2. オプション: 単体Rust CLI (`humanize-check`) のインストール
 
-CIパイプライン、pre-commitフック、大規模な多言語リポジトリで高速なネイティブバイナリを使いたい場合にインストールします。
-
 ```bash
 cargo install --path cli
 ```
 
-フラグやJSON出力形式はPythonスクリプトと同一です。`rules/patterns.json` をバイナリ内に埋め込んでいるため任意のディレクトリから実行でき、`--patterns path/to/custom.json` で独自ルールへの差し替えにも対応します。
+Pythonスクリプトと同一のフラグ（`--lang`、`--genre`、`--json`、`--strict`、`--patterns`）に対応しています。
 
 ```bash
-humanize-check scan path/to/posts/
-humanize-check scan --lang ja --strict docs/ja/
+humanize-check scan --lang ja --genre deck slides.md
+humanize-check scan --lang auto --genre docs docs/
 humanize-check fidelity original.md rewritten.md
 ```
 
-## 対応言語
+## 対応言語 (`--lang`)
 
-共通ルール3個（`COMMON-01`〜`03`）と言語別ルール56個の計 **59ルール** を [`rules/patterns.json`](../../rules/patterns.json) に収録しています。
+共通ルール10個（基本3個＋ジャンル別7個）と言語別ルール56個の計 **66ルール** を [`rules/patterns.json`](../../rules/patterns.json) に収録しています。
 
 | 言語 | コード | 多言語README | ルールガイド | ルール数 | 主な検出対象 |
 | --- | --- | --- | --- | --- | --- |
@@ -152,10 +198,10 @@ cargo build --manifest-path cli/Cargo.toml
 python3 -m unittest discover -s tests -v
 ```
 
-`cli/target/debug/humanize-check` をビルドした状態で `tests/test_checker.py` を実行すると、Pythonユニットテストに加えてPython版とRust版の出力一致テストも自動で走ります。
+`cli/target/debug/humanize-check` をビルドした状態で `tests/test_checker.py` を実行すると、Pythonユニットテストに加えてすべての `--genre` フィルタを含むPython版とRust版の出力一致テストが自動で走ります。
 
 ## クレジットとライセンス
 
-このリポジトリのルールファイル、スクリプト、Rust実装、テストはすべて独自に書き起こしています。参考にした単一言語のオープンソースプロジェクトや各言語圏のスタイル議論は [CREDITS.md](../../CREDITS.md) にまとめました。
+このリポジトリのルールファイル、ジャンルガイド、スクリプト、Rust実装、テストはすべて独自に書き起こしています。参考にした単一言語のオープンソースプロジェクトや各言語圏のスタイル議論は [CREDITS.md](../../CREDITS.md) にまとめました。
 
 [MIT License](../../LICENSE) で公開しています。

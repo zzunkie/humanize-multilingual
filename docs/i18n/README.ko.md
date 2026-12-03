@@ -2,91 +2,140 @@
 
 [English](../../README.md) | **한국어** | [日本語](README.ja.md) | [简体中文](README.zh-Hans.md) | [繁體中文](README.zh-Hant.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
 
-**9개 언어**에서 AI 특유의 상투어와 영어 직역 번역투를 걷어내는 에이전트 스킬 팩입니다. 외부 의존성이 없는 **Python 검사기**와 단일 바이너리 **Rust CLI**를 함께 쓸 수 있습니다.
+**9개 언어 × 7개 장르**에서 AI 특유의 상투어와 영어 직역 번역투를 걷어내는 에이전트 스킬 팩입니다. 외부 의존성이 없는 **Python 검사기**와 단일 바이너리 **Rust CLI**를 함께 쓸 수 있습니다.
 
-`en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
+- **9개 언어**: `en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
+- **7개 장르**: `ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
 **Claude Code**, **Codex**, **Antigravity CLI**, **Cursor**에서 동작합니다. [Yardlet](https://github.com/zzunkie/yardlet)의 9개 언어 제품 사이트와 다국어 기술 블로그 117편을 다듬으면서 만들었고, 각 언어권 개발자 커뮤니티에서 정리된 AI 문체 패턴을 반영했습니다.
 
 ## 동작 방식
 
-특정 단어를 기계적으로 치환하거나 글쓰기를 막지 않고, 세 단계 검증 루프로 문장을 다듬습니다.
+이 도구는 특정 단어를 기계적으로 치환하거나 모든 글을 똑같이 건조한 문체로 깎아내지 않습니다. **각 장르의 목적은 살리고 AI 티만 걷어내는** 원칙으로 동작합니다. 예를 들어 SNS 글(`sns`)에서는 독자 참여를 없애는 대신 복사·붙여넣기식 댓글 유도 문구를 글 맥락에 맞는 구체적 질문으로 바꾸고, 제안서·슬라이드(`deck`)에서는 변명조 면책 문구를 간결한 사실 주석 한 줄로 바꿉니다.
 
-1. **사전 검사 (`scan`)**: Python 또는 Rust 검사기가 파일을 읽어(코드 블록과 인라인 코드는 자동 제외) `warn`(확실한 AI 상투어, 영어 직역, 지역 용어 혼입)과 `info`(문맥을 보고 판단할 문체 신호)를 줄 번호와 함께 출력합니다. 파일은 수정하지 않습니다.
-2. **에이전트 윤문**: 코딩 에이전트가 검사 결과와 해당 언어의 [`rules/<lang>.md`](../../rules/ko.md) 가이드를 함께 읽고, 원어민 개발자가 처음부터 직접 쓴 문장으로 다듬습니다.
-3. **사후 검사 및 보존 검증 (`scan` + `fidelity`)**: `scan`을 다시 돌려 남은 경고를 확인하고, `fidelity <원본> <수정본>`으로 숫자, URL, 각주, 코드 블록, YAML `slug`/`date`, JSON 키, `{n}` 자리표시자가 그대로인지 검증합니다. 위반이 있으면 종료 코드 `1`을 반환하므로 CI나 pre-commit 훅에도 바로 붙일 수 있습니다.
+세 단계 루프로 문장을 다듬습니다.
+
+1. **사전 검사 (`scan`)**: Python 또는 Rust 검사기가 파일을 읽어(코드 블록과 인라인 코드는 자동 제외) `warn`(확실한 AI 상투어, 영어 직역, 지역 용어 혼입, 장르별 상투 표현)과 `info`(문맥을 보고 판단할 문체 신호)를 줄 번호와 함께 출력합니다. 파일은 수정하지 않습니다.
+2. **장르 인식 에이전트 윤문**: 코딩 에이전트가 검사 결과와 함께 해당 언어의 [`rules/<lang>.md`](../../rules/ko.md) 및 해당 장르의 [`genres/<genre>.md`](../../genres/ui.md) 가이드를 읽고, 언어와 매체에 어울리는 자연스러운 문장으로 고칩니다.
+3. **사후 검사 및 보존 검증 (`scan` + `fidelity`)**: `scan --lang <code|auto> --genre <genre>`를 다시 돌려 남은 경고를 확인하고, `fidelity <원본> <수정본>`으로 숫자, URL, 각주, 코드 블록, YAML `slug`/`date`, JSON 키, `{n}` 자리표시자가 그대로인지 검증합니다. 위반이 있으면 종료 코드 `1`을 반환하므로 CI나 pre-commit 훅에도 바로 붙일 수 있습니다.
 
 ## 윤문 예시
 
-아래 예시는 모두 사실, 범위, 숫자를 그대로 유지하면서(`fidelity` PASS) AI 특유의 상투어와 영어 직역 번역투만 걷어낸 결과입니다.
+아래 예시는 모두 사실, 범위, 숫자를 그대로 유지하면서(`fidelity` PASS) 각 장르의 목적에 맞게 문체만 다듬은 결과입니다.
 
-### 1. 제품 소개·UI 문구 (영어 직역 번역투 정리)
+### 1. 제품 UI 문구 (`--genre ui`)
 
 수정 전:
 
 ```text
-가볍고, 간섭하지 않으면서도 다재다능한 ADE.
-Yardlet은 훅이나 래퍼 없이, 에이전트 설정에 아무것도 쓰지 않고 하나의 네이티브 Mac 앱에서 여러 CLI를 나란히 실행하는 기능을 제공합니다.
+헤드라인: 가볍고, 간섭하지 않으면서도 다재다능한 ADE.
+빈 화면: 현재 프로젝트가 존재하지 않습니다. 지금 새 프로젝트를 생성하여 효율적인 워크플로를 시작해 보세요!
+오류 메시지: 요청을 처리하는 중 예기치 않은 오류가 발생하였습니다. 잠시 후 다시 시도해 주시기 바랍니다.
 ```
 
 수정 후:
 
 ```text
-가볍고, 순정 그대로 쓰면서도 다재다능한 ADE.
-Yardlet은 여러 에이전트 CLI를 네이티브 Mac 앱 하나에서 나란히 실행합니다. 훅이나 래퍼를 쓰지 않고, 에이전트 설정에도 아무것도 쓰지 않습니다.
+헤드라인: 가볍고, 순정 그대로 쓰면서도 다재다능한 ADE.
+빈 화면: 아직 프로젝트가 없습니다. 폴더를 열어 첫 작업을 시작하세요.
+오류 메시지: 요청을 저장하지 못했습니다. 잠시 후 다시 시도하세요.
 ```
 
-변경 이유: `non-intrusive` 직역(`간섭하지 않으면서도`)과 범용 동사(`~기능을 제공합니다`)를 걷어내고, 조건이 길게 얽힌 한 문장을 동작과 제약 두 문장으로 나눴습니다.
+변경 이유: 영어 직역(`간섭하지 않으면서도`), 관료식·과공손 오류 문구(`존재하지 않습니다`, `발생하였습니다`, `시도해 주시기 바랍니다`), 응원조 빈 화면 문구(`효율적인 워크플로를 시작해 보세요!`)를 걷어내고 사용자가 겪은 상황과 다음 행동을 바로 알 수 있게 다듬었습니다.
 
-### 2. 기술 블로그 문단 (LLM 문체를 실무자 문장으로)
+### 2. 소셜 게시물 (`--genre sns` · LinkedIn, X, Threads)
 
-수정 전 (`draft-blog.md`):
+수정 전 (`sns-draft.md`):
 
 ```text
-흔히 캐시 적중률만 높이면 토큰 비용 관리에 있어서 문제가 자연스럽게 해결된다고 생각하기 쉽습니다.
-하지만 8일간의 세션을 분석한 결과가 보여 주는 그림은 다릅니다.
-실제로, 전체 토큰의 98%가 캐시 읽기였지만 비용 비중은 52%에 불과했습니다.
-결론적으로 핵심은 적중률 자체가 아니라, 캐시가 한 번 깨질 때 치르는 쓰기 비용입니다.
+솔직히 말씀드릴게요. 🚀
+팀 생산성을 막는 진짜 문제는 업무량이 아닙니다. 불필요한 정기 회의입니다.
+
+실제로, 매주 4개의 정기 회의를 비동기 문서로 바꾼 뒤 1인당 주 3시간을 아꼈습니다. 의사결정에 있어서 명확한 규칙이 중요한 역할을 합니다.
+✨ 안건 없는 회의는 바로 취소
+✨ 결정 사항은 5줄 문서로 정리
+✨ 추가 질문은 문서 스레드에서 해결
+
+결론적으로 도구가 아니라 일하는 방식이 바뀝니다. 여러분은 어떻게 생각하시나요? 댓글로 경험을 나눠 주세요! 👇
 ```
 
 검사기 출력:
 
 ```text
-$ humanize-check scan --lang ko draft-blog.md
-draft-blog.md:1 [ko/KO-05/warn] '에 있어서' -> 영어 번역투 '~에 있어서'; '~에서' 또는 '~할 때'로 교체.
-draft-blog.md:3 [ko/KO-09/info] '실제로,' -> 짧은 부사 뒤 영어식 쉼표 남용.
-draft-blog.md:4 [ko/KO-03/warn] '결론적으로' -> 서두 예고·결말 요약·어시스턴트 상투구.
-Summary: 2 warn, 1 info across 1 file(s).
+$ humanize-check scan --lang ko --genre sns sns-draft.md
+sns-draft.md:1 [ko/GENRE-SNS-02/warn] '솔직히 말씀드릴게요' -> Theatrical SNS opener; open directly with the concrete event, result, or observation.
+sns-draft.md:4 [ko/KO-05/warn] '에 있어서' -> 영어 번역투 '~에 있어서'; '~에서' 또는 '~할 때'로 교체.
+sns-draft.md:4 [ko/KO-06/warn] '중요한 역할을 합' -> 거창한 교과서 서론 또는 공허한 중요성 강조.
+sns-draft.md:4 [ko/KO-09/info] '실제로,' -> 짧은 부사 뒤 영어식 쉼표 남용.
+sns-draft.md:9 [ko/GENRE-SNS-01/warn] '댓글로 경험을 나눠 주세요' -> Copy-paste CTA cliché; keep engagement by replacing it with a specific question tied to the post.
+sns-draft.md:9 [ko/KO-03/warn] '결론적으로' -> 서두 예고·결말 요약·어시스턴트 상투구.
+Summary: 5 warn, 1 info across 1 file(s).
 ```
 
-[`rules/ko.md`](../../rules/ko.md)를 적용해 다듬은 결과 (`final-blog.md`, 같은 세 문장 흐름과 같은 수치):
+[`rules/ko.md`](../../rules/ko.md)와 [`genres/sns.md`](../../genres/sns.md)를 적용해 다듬은 결과 (`sns-final.md`):
 
 ```text
-캐시 적중률이 높으면 비용도 낮을 거라 생각했는데, 8일간 세션을 집계해 보니 달랐습니다.
-전체 토큰의 98%가 캐시 읽기였지만 비용 비중은 52%뿐이었습니다.
-적중률이 높아도 캐시가 한 번 깨질 때 드는 쓰기 단가가 훨씬 비싸기 때문입니다.
+매주 하던 정기 회의 4개를 비동기 문서로 바꿨더니 1인당 주 3시간이 남았습니다.
+
+규칙은 세 가지만 뒀습니다. 안건이 없으면 회의를 열지 않고, 결정 사항은 5줄 문서에 남기며, 추가 질문은 그 문서 스레드에서 끝냅니다.
+
+회의를 줄이자 의사결정 속도도 바로 빨라졌습니다. 다른 팀은 정기 회의 정리할 때 어떤 회의부터 없애셨는지 궁금합니다.
 ```
 
-변경 이유: 영어 번역투(`에 있어서`), 영어식 쉼표(`실제로,`), 교과서식 결론 표지(`결론적으로`)와 군더더기 도입을 걷어내고, 사실과 수치(`8`, `98%`, `52%`)는 그대로 살려 세 문장으로 다듬었습니다.
+변경 이유: 과장된 서두(`솔직히 말씀드릴게요. 🚀`), 이모지 불릿 벽, 번역투·교과서 표현(`에 있어서`, `중요한 역할을 합`, `결론적으로`)을 걷어내고, 독자 참여를 지우는 대신 상투적 댓글 유도(`댓글로 경험을 나눠 주세요!`)를 글 주제에 맞는 구체적 질문으로 바꿨습니다.
 
 수정 후 검증:
 
 ```text
-$ humanize-check scan --lang ko --strict final-blog.md
+$ humanize-check scan --lang ko --genre sns --strict sns-final.md
 PASS: 0 findings across 1 file(s).
 
-$ humanize-check fidelity draft-blog.md final-blog.md
+$ humanize-check fidelity sns-draft.md sns-final.md
 PASS: fidelity invariants preserved.
 ```
 
+### 3. 제안서·슬라이드 (`--genre deck`)
+
+수정 전:
+
+```text
+제목: 야간 다국어 고객 문의 공백 해소: 24시간 AI 1차 응대 도입 기대 효과
+본문: 09:00-18:00 운영 시간 기준 해외 문의의 51%가 다음 날 아침까지 대기하는 구조적 한계가 존재합니다. 본 제안은 예약 조회와 규정 안내 등 정형 문의 비중 41%를 심리스하게 자동 처리하여 운영 효율을 극대화하는 솔루션을 제공합니다.
+각주: 참고: 위 수치는 최근 4개월 표본 기준이며 운영 확정 수치가 아닙니다. 2주 연동 일정은 데이터 준비 상황에 따라 변동될 수 있습니다.
+```
+
+수정 후:
+
+```text
+제목: 해외 문의 51%가 업무 시간 외에 들어옵니다. 정형 문의 41%는 AI가 바로 응대합니다.
+본문: 09:00-18:00 운영 체제에서는 야간 문의가 다음 날 아침까지 밀립니다. 예약 조회와 규정 안내 같은 반복 문의는 AI가 밤낮없이 바로 처리합니다.
+각주: 최근 4개월 문의 표본 · 표준 연동 2주.
+```
+
+변경 이유: 콜론 부제형 제목을 한눈에 읽히는 결론 문장으로 바꾸고, B2B 상투어(`구조적 한계가 존재합니다`, `심리스하게`, `극대화하는 솔루션을 제공`)와 방어적 면책 문구(`운영 확정 수치가 아닙니다`, `상황에 따라 변동될 수 있습니다`)를 간결한 사실 각주 한 줄로 압축했습니다.
+
+나머지 8개 언어의 3개 장르별 원어민 예시는 맨 위 언어 링크의 각 번역 README에서 확인할 수 있습니다.
+
+## 지원 장르 (`--genre`)
+
+| 장르 | 가이드 | 살리는 목적 | 걷어내는 AI 티 |
+| --- | --- | --- | --- |
+| `ui` | [genres/ui.md](../../genres/ui.md) | 짧은 레이블, 명확한 다음 행동 | 영어 직역 UI 표현, 과공손 오류 문구, 응원조 빈 화면 문구 |
+| `sns` | [genres/sns.md](../../genres/sns.md) | 대화체 호흡, 맥락에 맞는 질문 | 과장된 서두, 이모지 불릿 벽, 가짜 대조, 복사·붙여넣기식 댓글 유도 |
+| `deck` | [genres/deck.md](../../genres/deck.md) | 한눈에 잡히는 주장, 사실 기반 범위 주석 | 콜론 부제 제목, 변명조 면책 문구, 공허한 B2B 유행어 |
+| `blog` | [genres/blog.md](../../genres/blog.md) | 필자 목소리, 온전한 논리와 측정치 | 교과서 서론, 무생물 주어, 억지 요약 문단 |
+| `email` | [genres/email.md](../../genres/email.md) | 정중한 어조, 분명한 요청과 기한 | 상투적 첫인사(`바쁘신 와중에 연락드립니다`), 과공손 맺음말 |
+| `report` | [genres/report.md](../../genres/report.md) | 두괄식 결론(BLUF), 담당자와 일정 | 모호한 평가 문구(`전반적으로 긍정적인 성과`), 수동태 책임 회피 |
+| `docs` | [genres/docs.md](../../genres/docs.md) | 정확한 명령어, 기본값, 제약 사항 | 마케팅 형용사(`강력하고 직관적인`), 동기부여 서론 |
+
 ## 구성 파일
 
-- [`SKILL.md`](../../SKILL.md): 공통 보존 규칙(숫자 임의 생성 금지, 코드 펜스·Markdown front matter·URL·각주·JSON 키 유지)과 언어별 라우팅 정의.
-- [`rules/patterns.json`](../../rules/patterns.json): Python과 Rust가 동일하게 읽는 **59개 정규식 규칙**(공통 3개 + 9개 언어별 56개)의 단일 원본.
-- [`rules/<lang>.md`](../../rules/ko.md): 9개 언어별 AI 상투어, 영어 직역, 지역 기술 용어(`zh-Hant` 대만 용어 vs. `zh-Hans`, `pt-BR` vs. 유럽 포르투갈어)와 문장 구조 가이드.
+- [`SKILL.md`](../../SKILL.md): 공통 보존 규칙(숫자 임의 생성 금지, 코드 펜스·Markdown front matter·URL·각주·JSON 키 유지)과 9개 언어 × 7개 장르 라우팅 정의.
+- [`rules/patterns.json`](../../rules/patterns.json): Python과 Rust가 동일하게 읽는 **66개 정규식 규칙**(장르별 규칙 7개를 포함한 공통 10개 + 9개 언어별 56개)의 단일 원본.
+- [`rules/<lang>.md`](../../rules/ko.md) & [`genres/<genre>.md`](../../genres/ui.md): 각 언어와 문서 장르별 원어민 윤문 가이드.
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py): 외부 패키지 없이 Python 3 표준 라이브러리만으로 바로 실행하는 기본 검사기.
-- `cli/` (`humanize-check`): 컴파일 시 `rules/patterns.json`을 내장하는 독립 실행형 Rust CLI (`regex`, `serde`, `serde_json`만 의존). CI에서 Python 출력과 동일성을 검증합니다.
-- `install.sh`: 스킬을 `~/.agents/skills/humanize-multilingual`에 설치하고 감지된 에이전트 스킬 디렉터리에 심볼릭 링크를 연결합니다(`--uninstall`로 깔끔하게 제거).
+- `cli/` (`humanize-check`): 컴파일 시 `rules/patterns.json`을 내장하는 독립 실행형 Rust CLI (`regex`, `serde`, `serde_json`만 의존). CI에서 Python 출력과 동등성을 검증합니다.
+- `install.sh`: 스킬(`SKILL.md`, `rules/`, `genres/`, `scripts/`)을 `~/.agents/skills/humanize-multilingual`에 설치하고 감지된 에이전트 스킬 디렉터리에 심볼릭 링크를 연결합니다(`--uninstall`로 깔끔하게 제거).
 
 ## 빠른 시작
 
@@ -98,14 +147,12 @@ cd humanize-multilingual
 ./install.sh
 ```
 
-설치 후 코딩 에이전트에게 `humanize-multilingual` 스킬로 문서나 다국어 폴더를 다듬어 달라고 요청하거나, Python 검사기를 직접 실행합니다.
+설치 후 코딩 에이전트에게 `humanize-multilingual` 스킬로 문서를 다듬어 달라고 요청하거나, Python 검사기를 직접 실행합니다.
 
 ```bash
-# 파일 또는 디렉터리 검사 (경로와 문자로 언어 자동 감지)
-python3 scripts/check_humanize.py scan path/to/posts/
-
-# 특정 언어를 지정해 JSON으로 출력
-python3 scripts/check_humanize.py scan --lang ko --json i18n/ko.json
+# 언어와 장르를 지정해 파일 또는 디렉터리 검사
+python3 scripts/check_humanize.py scan --lang ko --genre sns post.md
+python3 scripts/check_humanize.py scan --lang auto --genre ui i18n/
 
 # 윤문 전후 보존 항목 검증
 python3 scripts/check_humanize.py fidelity original.md rewritten.md
@@ -113,23 +160,21 @@ python3 scripts/check_humanize.py fidelity original.md rewritten.md
 
 ### 2. 선택 사항: 독립 실행형 Rust CLI (`humanize-check`) 설치
 
-CI 파이프라인, pre-commit 훅, 대형 다국어 저장소에서 단일 네이티브 바이너리가 필요할 때 설치합니다.
-
 ```bash
 cargo install --path cli
 ```
 
-Python 스크립트와 플래그 및 JSON 스키마가 완전히 같고, `rules/patterns.json`을 바이너리 안에 포함하므로 어느 디렉터리에서나 실행됩니다(`--patterns path/to/custom.json`으로 규칙 파일 교체 가능).
+Python 스크립트와 동일한 플래그(`--lang`, `--genre`, `--json`, `--strict`, `--patterns`)를 지원합니다.
 
 ```bash
-humanize-check scan path/to/posts/
-humanize-check scan --lang ko --strict docs/ko/
+humanize-check scan --lang ko --genre deck slides.md
+humanize-check scan --lang auto --genre docs docs/
 humanize-check fidelity original.md rewritten.md
 ```
 
-## 지원 언어
+## 지원 언어 (`--lang`)
 
-공통 규칙 3개(`COMMON-01`~`03`)와 언어별 규칙 56개를 합쳐 총 **59개 규칙**이 [`rules/patterns.json`](../../rules/patterns.json)에 정의되어 있습니다.
+공통 규칙 10개(기본 3개 + 장르별 7개)와 언어별 규칙 56개를 합쳐 총 **66개 규칙**이 [`rules/patterns.json`](../../rules/patterns.json)에 정의되어 있습니다.
 
 | 언어 | 코드 | 번역 README | 규칙 가이드 | 규칙 수 | 주요 점검 항목 |
 | --- | --- | --- | --- | --- | --- |
@@ -151,10 +196,10 @@ cargo build --manifest-path cli/Cargo.toml
 python3 -m unittest discover -s tests -v
 ```
 
-`cli/target/debug/humanize-check`가 빌드된 상태에서는 `tests/test_checker.py`가 Python 단위 테스트와 Python-Rust 출력 동등성 테스트를 함께 실행합니다.
+`cli/target/debug/humanize-check`가 빌드된 상태에서는 `tests/test_checker.py`가 Python 단위 테스트와 함께 모든 `--genre` 필터를 포함한 Python-Rust 출력 동등성 테스트를 실행합니다.
 
 ## 크레딧 및 라이선스
 
-이 저장소의 규칙 파일, 스크립트, Rust 코드, 테스트는 모두 새로 작성했습니다. 참고한 오픈소스 단일 언어 프로젝트와 각 언어권 문체 논의는 [CREDITS.md](../../CREDITS.md)에 정리했습니다.
+이 저장소의 규칙 파일, 장르 가이드, 스크립트, Rust 코드, 테스트는 모두 새로 작성했습니다. 참고한 오픈소스 단일 언어 프로젝트와 각 언어권 문체 논의는 [CREDITS.md](../../CREDITS.md)에 정리했습니다.
 
 [MIT License](../../LICENSE)로 배포합니다.

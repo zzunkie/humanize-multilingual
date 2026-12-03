@@ -28,10 +28,11 @@ if [[ "${1:-}" == "--uninstall" ]]; then
 fi
 
 mkdir -p "${INSTALL_ROOT}"
-rm -rf "${INSTALL_ROOT:?}/rules" "${INSTALL_ROOT:?}/scripts"
+rm -rf "${INSTALL_ROOT:?}/rules" "${INSTALL_ROOT:?}/genres" "${INSTALL_ROOT:?}/scripts"
 cp "${SCRIPT_DIR}/SKILL.md" "${INSTALL_ROOT}/SKILL.md"
 cp "${SCRIPT_DIR}/CREDITS.md" "${INSTALL_ROOT}/CREDITS.md"
 cp -R "${SCRIPT_DIR}/rules" "${INSTALL_ROOT}/rules"
+cp -R "${SCRIPT_DIR}/genres" "${INSTALL_ROOT}/genres"
 cp -R "${SCRIPT_DIR}/scripts" "${INSTALL_ROOT}/scripts"
 chmod +x "${INSTALL_ROOT}/scripts/check_humanize.py"
 

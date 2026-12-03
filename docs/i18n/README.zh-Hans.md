@@ -2,91 +2,141 @@
 
 [English](../../README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | **简体中文** | [繁體中文](README.zh-Hant.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
 
-面向 **9 种语言**的智能体技能包，内置零依赖 **Python 检查器**与单二进制 **Rust CLI**，用于识别并改写 AI 写作腔和英文直译翻译腔。
+面向 **9 种语言 × 7 种体裁**的智能体技能包，内置零依赖 **Python 检查器**与单二进制 **Rust CLI**，用于识别并改写 AI 写作腔和英文直译翻译腔。
 
-`en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
+- **9 种语言**：`en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
+- **7 种体裁**：`ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
 支持 **Claude Code**、**Codex**、**Antigravity CLI** 和 **Cursor**。这套规则诞生于润色 [Yardlet](https://github.com/zzunkie/yardlet) 的 9 语言产品站点与 117 篇本地化技术博客的实战，并结合了各母语技术社区对 AI 文风的研究总结。
 
 ## 工作流程
 
-本工具不做粗暴的词表替换，也不强行拦截写作，而是按三步闭环完成润色与校验：
+本工具不做粗暴的词表替换，也不会把所有文本磨平为千篇一律的干巴巴口吻，而是遵循**“保留各体裁的写作目的，只剥离 AI 写作腔”**的原则。例如，社交帖（`sns`）不会为了显得克制而删掉读者互动，而是把千篇一律的引流套话换成紧扣帖文语境的具体提问；方案与演示文稿（`deck`）则会把防御性的免责套话压缩成一行简洁的事实脚注。
 
-1. **前置扫描 (`scan`)**：Python 或 Rust 检查器读取文件（自动跳过代码块与行内代码），按精确行号标出 `warn`（高置信度 AI 套词、英文直译、地区用词串味）和 `info`（需结合语境判断的表达提示）。检查器只读不写，不会改动源文件。
-2. **智能体改写**：编程智能体结合扫描报告与对应语言的 [`rules/<lang>.md`](../../rules/zh-Hans.md) 指南重写段落，让文字接近母语工程师直接撰写的克制口吻。
-3. **复扫与保真校验 (`scan` + `fidelity`)**：再次运行 `scan` 确认告警已清除，再通过 `fidelity <原文> <改写后>` 校验数字、URL、脚注、代码块、YAML `slug`/`date`、JSON 键名和 `{n}` 占位符均未丢失或篡改。两项命令在检测到问题时均返回退出码 `1`，可直接接入 CI 或 pre-commit 钩子。
+整体按三步闭环完成润色与校验：
+
+1. **前置扫描 (`scan`)**：Python 或 Rust 检查器读取文件（自动跳过代码块与行内代码），按精确行号标出 `warn`（高置信度 AI 套词、英文直译、地区用词串味、体裁专属套话）和 `info`（需结合语境判断的表达提示）。检查器只读不写，不会改动源文件。
+2. **体裁感知智能体改写**：编程智能体结合扫描报告，同时读取对应语言的 [`rules/<lang>.md`](../../rules/zh-Hans.md) 与对应体裁的 [`genres/<genre>.md`](../../genres/ui.md) 指南，将文字改写得贴合母语习惯与发布媒介。
+3. **复扫与保真校验 (`scan` + `fidelity`)**：再次运行 `scan --lang <code|auto> --genre <genre>` 确认告警已清除，再通过 `fidelity <原文> <改写后>` 校验数字、URL、脚注、代码块、YAML `slug`/`date`、JSON 键名和 `{n}` 占位符均未丢失或篡改。两项命令在检测到问题时均返回退出码 `1`，可直接接入 CI 或 pre-commit 钩子。
 
 ## 改写示例
 
-以下示例均在不改动事实、范围与数字的前提下（`fidelity` PASS），仅去除 AI 写作腔与英文直译翻译腔。
+以下示例均在不改动事实、范围与数字的前提下（`fidelity` PASS），仅针对各自体裁剥离 AI 写作腔与翻译腔。
 
-### 1. 产品文案 / UI 文案（去除营销套话与英文直译）
+### 1. 产品 UI 文案 (`--genre ui`)
 
 修改前：
 
 ```text
-值得注意的是，这款轻量原生 Mac 应用能够无缝赋能开发者，无需钩子或包装层，也不改动原有配置，即可在当地对多个代理 CLI 进行并行运行。
+标题：轻量、无缝赋能的极致开发工作区。
+空状态：当前尚无项目。立即创建一个项目，在当地开启高效的开发体验！
+错误提示：发生了一个意外错误，请稍后重试。
 ```
 
 修改后：
 
 ```text
-这款轻量原生 Mac 应用可在本地并行运行多个代理 CLI。
-它不加钩子或包装层，也不会改动原有配置。
+标题：轻量、不干扰原配置的多代理工作区。
+空状态：还没有项目。打开一个文件夹即可开始第一项任务。
+错误提示：请求未能保存，请稍后再试。
 ```
 
-改动原因：删去套话与空泛营销词（`值得注意的是`、`无缝`、`赋能`），修正英文直译（`在当地`→`本地`）和名词化结构（`进行并行运行`），把长句拆成两句直陈。
+改动原因：删去空泛营销词（`无缝`、`赋能`、`极致`）、英文直译（`在当地`）和官僚式报错（`发生了一个意外错误`），让每句文案直接交代现状或下一步操作。
 
-### 2. 技术博客段落（将 LLM 腔改写为一线工程师口吻）
+### 2. 社交动态 (`--genre sns` · LinkedIn, X, Threads)
 
-修改前 (`draft-blog.md`)：
+修改前 (`sns-draft.md`)：
 
 ```text
-说白了，很多人以为只要缓存命中率够高，Token 成本就自然会降下来，但我们对 8 天的会话日志进行了分析后，看到了截然不同的真相。
-值得一提的是，全部 Token 中有 98% 来自缓存读取，却只占总费用的 52%。
-真正推高账单的不是命中率本身，而是缓存一旦失效后高得多的写入单价。
+说实话，🚀
+拖慢团队效率的不是工作量本身，而是多余的例会。
+
+总而言之，把每周 4 场例会改成异步文档后，每人每周省下 3 小时，清晰的规则对加快决策至关重要：
+✨ 没有书面议程的会议直接取消
+✨ 结论写成 5 行文档留档
+✨ 补充讨论都在文档评论串里完成
+
+归根结底，效率的底层逻辑在于机制。你们怎么看？欢迎在评论区留言！👇
 ```
 
 检查器输出：
 
 ```text
-$ humanize-check scan --lang zh-Hans draft-blog.md
-draft-blog.md:1 [zh-Hans/ZH-01/warn] '截然不同的真相' -> 常见中文 AI 套词或空泛修饰。
-draft-blog.md:1 [zh-Hans/ZH-03/info] '进行了分析' -> 「进行 + 动词」名词化表达；可改为直接动词。
-draft-blog.md:1 [zh-Hans/ZH-06/warn] '说白了，' -> 刻意营造口语感或英文冒号引导句式；直接进入事实。
-draft-blog.md:2 [zh-Hans/ZH-01/warn] '值得一提的是' -> 常见中文 AI 套词或空泛修饰。
-draft-blog.md:3 [zh-Hans/ZH-04/warn] '不是命中率本身，而是' -> 高频 AI 伪对立句式（不是……而是……）；若无真实误区需反驳，请直接陈述。
-Summary: 4 warn, 1 info across 1 file(s).
+$ humanize-check scan --lang zh-Hans --genre sns sns-draft.md
+sns-draft.md:1 [zh-Hans/GENRE-SNS-02/warn] '说实话，' -> Theatrical SNS opener; open directly with the concrete event, result, or observation.
+sns-draft.md:2 [zh-Hans/ZH-04/warn] '不是工作量本身，而是' -> 高频 AI 伪对立句式（不是……而是……）；若无真实误区需反驳，请直接陈述。
+sns-draft.md:4 [zh-Hans/ZH-01/warn] '总而言之' -> 常见中文 AI 套词或空泛修饰。
+sns-draft.md:4 [zh-Hans/ZH-01/warn] '至关重要' -> 常见中文 AI 套词或空泛修饰。
+sns-draft.md:9 [zh-Hans/GENRE-SNS-01/warn] '欢迎在评论区留言' -> Copy-paste CTA cliché; keep engagement by replacing it with a specific question tied to the post.
+sns-draft.md:9 [zh-Hans/ZH-01/warn] '归根结底' -> 常见中文 AI 套词或空泛修饰。
+sns-draft.md:9 [zh-Hans/ZH-05/warn] '底层逻辑' -> 空洞大厂黑话或夸张物理隐喻；替换为具体指标或实现。
+Summary: 7 warn, 0 info across 1 file(s).
 ```
 
-按照 [`rules/zh-Hans.md`](../../rules/zh-Hans.md) 改写后 (`final-blog.md`，保持三句结构与原数据)：
+按照 [`rules/zh-Hans.md`](../../rules/zh-Hans.md) 与 [`genres/sns.md`](../../genres/sns.md) 改写后 (`sns-final.md`)：
 
 ```text
-很多人以为缓存命中率高，Token 成本就会跟着降下来，但统计完 8 天的会话日志后发现并非如此。
-全部 Token 中有 98% 来自缓存读取，但它们只占总费用的 52%。
-即便命中率很高，只要缓存失效，重新写入的单价依然贵得多。
+把每周 4 场例会改成简短的异步文档后，每人每周省下了 3 小时。
+
+我们只定了三条规则：没有书面议程就不开会，结论写成 5 行文档，后续问题留在评论串里讨论。
+
+停掉这些例会后，决策速度立刻变快了。你们团队精简例会时，最先砍掉的是哪一类会？
 ```
 
-改动原因：去掉假口语开场（`说白了，`）、空泛套词（`值得一提的是`、`截然不同的真相`）、名词化动词（`进行了分析`）和伪对立句式（`不是……而是……`），完整保留 `8`、`98%`、`52%` 三项数据与推理链条。
+改动原因：去掉做作开场（`说实话，🚀`）、emoji 列表墙、伪对立句式（`不是……而是……`）和大厂黑话（`底层逻辑`），同时保留社交帖的互动目的，把模板引流句（`欢迎在评论区留言！`）换成紧扣主题的具体问题。
 
 改写后校验：
 
 ```text
-$ humanize-check scan --lang zh-Hans --strict final-blog.md
+$ humanize-check scan --lang zh-Hans --genre sns --strict sns-final.md
 PASS: 0 findings across 1 file(s).
 
-$ humanize-check fidelity draft-blog.md final-blog.md
+$ humanize-check fidelity sns-draft.md sns-final.md
 PASS: fidelity invariants preserved.
 ```
 
+### 3. 方案 / 演示文稿 (`--genre deck`)
+
+修改前：
+
+```text
+标题：夜间多语种客服空缺：24 小时 AI 一线响应预期成效
+正文：在 09:00-18:00 班次下，51% 的海外咨询要等到次日清晨才能回复。本方案无缝自动化处理订单查询与政策核对等 41% 的常规咨询，为跨境服务提供抓手。
+脚注：备注：数据基于 4 个月样本测算，仅供参考，不构成承诺。2 周接入周期视数据准备情况可能调整。
+```
+
+修改后：
+
+```text
+标题：51% 的海外咨询集中在非工作时段，AI 可即时处理其中 41% 的常规问题。
+正文：在 09:00-18:00 班次下，夜间咨询会积压到次日清晨。订单查询和政策核对这类常规咨询由 AI 全天候即时答复。
+脚注：4 个月咨询样本 · 标准接入周期 2 周。
+```
+
+改动原因：把冒号副标题改成一眼可见的结论句，删掉空洞修饰（`无缝`、`抓手`），并将防御性免责声明（`仅供参考，不构成承诺`）压缩为一行简洁的事实口径说明。
+
+其余 8 种语言的 3 类体裁母语示例收录在顶部各本地化 README 中。
+
+## 支持体裁 (`--genre`)
+
+| 体裁 | 指南 | 保留的写作目的 | 剥离的 AI 痕迹 |
+| --- | --- | --- | --- |
+| `ui` | [genres/ui.md](../../genres/ui.md) | 简短标签、清晰的下一步操作 | 直译界面用语、官僚式报错、打气式空状态文案 |
+| `sns` | [genres/sns.md](../../genres/sns.md) | 交流口吻、贴合上下文的互动提问 | 做作开场白、emoji 列表墙、伪对立金句、模板引流 CTA |
+| `deck` | [genres/deck.md](../../genres/deck.md) | 一眼扫清的结论、客观的口径说明 | 冒号副标题、防御性免责套话、空洞 B2B 黑话 |
+| `blog` | [genres/blog.md](../../genres/blog.md) | 作者第一人称视角、完整论证与实测数据 | 教科书式宏大开篇、无生命主语、硬凑总结段 |
+| `email` | [genres/email.md](../../genres/email.md) | 得体礼貌、明确的诉求与截止时间 | 套话问候开头、过度卑微的收尾客套 |
+| `report` | [genres/report.md](../../genres/report.md) | 结论前置（BLUF）、明确责任人与日期 | 模糊评价（`总体呈现积极态势`）、被动语态回避责任 |
+| `docs` | [genres/docs.md](../../genres/docs.md) | 准确的命令、默认值与边界条件 | 营销形容词（`强大且直观`）、励志式前言 |
+
 ## 仓库内容
 
-- [`SKILL.md`](../../SKILL.md)：共享改写约束（禁止编造数据、保留代码围栏、Markdown front matter、URL、脚注和 JSON 键）以及多语言路由说明。
-- [`rules/patterns.json`](../../rules/patterns.json)：Python 与 Rust 共同读取的 **59 条正则规则**单一事实来源（3 条通用规则 + 56 条分语言规则）。
-- [`rules/<lang>.md`](../../rules/zh-Hans.md)：9 种语言的原创润色指南，覆盖高频 AI 套词、英文直译、地区术语对照（`zh-Hant` 台湾用语 vs. `zh-Hans`，`pt-BR` vs. 欧洲葡萄牙语）及句式示例。
+- [`SKILL.md`](../../SKILL.md)：共享改写约束（禁止编造数据、保留代码围栏、Markdown front matter、URL、脚注和 JSON 键）以及 9 语言 × 7 体裁路由说明。
+- [`rules/patterns.json`](../../rules/patterns.json)：Python 与 Rust 共同读取的 **66 条正则规则**单一事实来源（10 条通用规则，含 7 条体裁专属规则 + 56 条分语言规则）。
+- [`rules/<lang>.md`](../../rules/zh-Hans.md) 与 [`genres/<genre>.md`](../../genres/ui.md)：各语言与各文档体裁的原创润色指南。
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py)：仅依赖 Python 3 标准库的本地 CLI，克隆后立即可用。
 - `cli/` (`humanize-check`)：独立 Rust 命令行工具（仅依赖 `regex`、`serde`、`serde_json`），编译时内嵌 `rules/patterns.json`，CI 持续验证其与 Python 版输出一致。
-- `install.sh`：将技能安装到 `~/.agents/skills/humanize-multilingual` 并自动软链到已检测到的智能体技能目录（运行 `--uninstall` 可完整卸载）。
+- `install.sh`：将技能（`SKILL.md`、`rules/`、`genres/`、`scripts/`）安装到 `~/.agents/skills/humanize-multilingual` 并自动软链到已检测到的智能体技能目录（运行 `--uninstall` 可完整卸载）。
 
 ## 快速开始
 
@@ -101,11 +151,9 @@ cd humanize-multilingual
 随后让编程智能体调用 `humanize-multilingual` 技能润色指定文件或语言目录，也可以直接调用 Python 检查器：
 
 ```bash
-# 扫描单个文件或目录（按路径和字符自动识别语言）
-python3 scripts/check_humanize.py scan path/to/posts/
-
-# 指定语言并输出 JSON 报告
-python3 scripts/check_humanize.py scan --lang zh-Hans --json i18n/zh-Hans.json
+# 按语言与体裁扫描单个文件或目录
+python3 scripts/check_humanize.py scan --lang zh-Hans --genre sns post.md
+python3 scripts/check_humanize.py scan --lang auto --genre ui i18n/
 
 # 校验改写前后各项不变量是否保持一致
 python3 scripts/check_humanize.py fidelity original.md rewritten.md
@@ -113,23 +161,21 @@ python3 scripts/check_humanize.py fidelity original.md rewritten.md
 
 ### 2. 可选：安装独立 Rust CLI (`humanize-check`)
 
-如果要在 CI 流水线、pre-commit 钩子或大型多语言仓库中使用单个原生二进制文件，可以编译安装 Rust CLI：
-
 ```bash
 cargo install --path cli
 ```
 
-参数与 JSON 输出结构与 Python 脚本完全一致，规则文件已内嵌在二进制中，可在任意目录直接运行（也可通过 `--patterns path/to/custom.json` 指定自定义规则）：
+参数（`--lang`、`--genre`、`--json`、`--strict`、`--patterns`）与 JSON 输出结构均与 Python 脚本完全一致：
 
 ```bash
-humanize-check scan path/to/posts/
-humanize-check scan --lang zh-Hans --strict docs/zh-Hans/
+humanize-check scan --lang zh-Hans --genre deck slides.md
+humanize-check scan --lang auto --genre docs docs/
 humanize-check fidelity original.md rewritten.md
 ```
 
-## 支持语言
+## 支持语言 (`--lang`)
 
-[`rules/patterns.json`](../../rules/patterns.json) 共收录 **59 条规则**（3 条通用规则 `COMMON-01`~`03` + 56 条语言专用规则）：
+[`rules/patterns.json`](../../rules/patterns.json) 共收录 **66 条规则**（10 条通用规则，含 7 条体裁专属规则 + 56 条语言专用规则）：
 
 | 语言 | 代码 | 本地化 README | 规则指南 | 规则数 | 核心关注点 |
 | --- | --- | --- | --- | --- | --- |
@@ -151,10 +197,10 @@ cargo build --manifest-path cli/Cargo.toml
 python3 -m unittest discover -s tests -v
 ```
 
-当 `cli/target/debug/humanize-check` 已构建时，`tests/test_checker.py` 会同时运行 Python 单元测试以及 Python 与 Rust 的输出一致性校验。
+当 `cli/target/debug/humanize-check` 已构建时，`tests/test_checker.py` 会同时运行 Python 单元测试以及覆盖全部 `--genre` 过滤器的 Python 与 Rust 输出一致性校验。
 
 ## 致谢与许可证
 
-本仓库的全部规则文件、脚本、Rust 源码与测试均为从零编写。参考过的单语言开源项目及各母语社区文风讨论整理在 [CREDITS.md](../../CREDITS.md)。
+本仓库的全部规则文件、体裁指南、脚本、Rust 源码与测试均为从零编写。参考过的单语言开源项目及各母语社区文风讨论整理在 [CREDITS.md](../../CREDITS.md)。
 
 基于 [MIT License](../../LICENSE) 开源发布。

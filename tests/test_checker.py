@@ -119,6 +119,79 @@ class CheckerTests(unittest.TestCase):
             findings = ch.scan_file(sample, "en", rules_set=rules_set)
             self.assertEqual([f.rule_id for f in findings], ["CUSTOM-01"])
 
+    def test_genre_filtering_isolates_genre_rules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sample = Path(tmp) / "mixed.md"
+            sample.write_text(
+                "I hope this email finds you well.\n"
+                "Let's be honest. Drop your thoughts in the comments.\n"
+                "Figures are not guaranteed production numbers.\n"
+                "An unexpected error has occurred.\n"
+                "Overall positive progress this quarter.\n"
+                "This tool offers effortless setup.\n"
+                "What's your take on this?\n",
+                encoding="utf-8",
+            )
+
+            sns_ids = {f.rule_id for f in ch.scan_file(sample, "en", genre_arg="sns")}
+            self.assertTrue({"GENRE-SNS-01", "GENRE-SNS-02", "EN-07"}.issubset(sns_ids))
+            self.assertNotIn("GENRE-EMAIL-01", sns_ids)
+            self.assertNotIn("GENRE-DECK-01", sns_ids)
+            self.assertNotIn("GENRE-UI-01", sns_ids)
+            self.assertNotIn("GENRE-REPORT-01", sns_ids)
+            self.assertNotIn("GENRE-DOCS-01", sns_ids)
+
+            email_ids = {f.rule_id for f in ch.scan_file(sample, "en", genre_arg="email")}
+            self.assertIn("GENRE-EMAIL-01", email_ids)
+            self.assertNotIn("GENRE-SNS-01", email_ids)
+            self.assertNotIn("GENRE-SNS-02", email_ids)
+            self.assertNotIn("GENRE-DECK-01", email_ids)
+            self.assertNotIn("EN-07", email_ids)
+
+            deck_ids = {f.rule_id for f in ch.scan_file(sample, "en", genre_arg="deck")}
+            self.assertIn("GENRE-DECK-01", deck_ids)
+            self.assertNotIn("GENRE-SNS-01", deck_ids)
+            self.assertNotIn("GENRE-EMAIL-01", deck_ids)
+
+            all_ids = {f.rule_id for f in ch.scan_file(sample, "en", genre_arg="all")}
+            expected_all = {
+                "GENRE-SNS-01",
+                "GENRE-SNS-02",
+                "GENRE-DECK-01",
+                "GENRE-UI-01",
+                "GENRE-EMAIL-01",
+                "GENRE-REPORT-01",
+                "GENRE-DOCS-01",
+                "EN-07",
+            }
+            self.assertTrue(expected_all.issubset(all_ids), f"missing {expected_all - all_ids}")
+
+    def test_multilingual_genre_rules(self):
+        samples = [
+            ("ko", "sns", "솔직히 말씀드릴게요. 댓글로 의견을 나눠 주세요.\n", {"GENRE-SNS-01", "GENRE-SNS-02"}),
+            ("ko", "deck", "운영 확정 수치가 아닙니다. 상황에 따라 일정은 변동될 수 있습니다.\n", {"GENRE-DECK-01"}),
+            ("ko", "ui", "프로젝트가 존재하지 않습니다. 다시 시도해 주시기 바랍니다.\n", {"GENRE-UI-01"}),
+            ("ko", "email", "바쁘신 와중에 연락드립니다. 귀사의 무궁한 발전을 기원합니다.\n", {"GENRE-EMAIL-01"}),
+            ("ko", "report", "전반적으로 긍정적인 성과를 확인했습니다.\n", {"GENRE-REPORT-01"}),
+            ("ko", "docs", "강력하고 직관적인 CLI입니다.\n", {"GENRE-DOCS-01"}),
+            ("ja", "sns", "正直に言います。コメントで教えてください。\n", {"GENRE-SNS-01", "GENRE-SNS-02"}),
+            ("zh-Hans", "deck", "数据仅供参考，不构成承诺。\n", {"GENRE-DECK-01"}),
+            ("zh-Hant", "ui", "發生了非預期的錯誤。\n", {"GENRE-UI-01"}),
+            ("es", "email", "Espero que este correo te encuentre bien.\n", {"GENRE-EMAIL-01"}),
+            ("de", "sns", "Ehrlich gesagt, schreib es in die Kommentare.\n", {"GENRE-SNS-01", "GENRE-SNS-02"}),
+            ("fr", "email", "J'espère que cet e-mail vous trouve bien.\n", {"GENRE-EMAIL-01"}),
+            ("pt-BR", "sns", "Sendo bem sincero, conta nos comentários.\n", {"GENRE-SNS-01", "GENRE-SNS-02"}),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            for idx, (lang, genre, content, expected) in enumerate(samples):
+                p = Path(tmp) / f"sample_{idx}.md"
+                p.write_text(content, encoding="utf-8")
+                found_ids = {f.rule_id for f in ch.scan_file(p, lang, genre_arg=genre)}
+                self.assertTrue(
+                    expected.issubset(found_ids),
+                    f"lang={lang} genre={genre}: expected {expected}, got {found_ids}",
+                )
+
 
 class PythonRustParityTests(unittest.TestCase):
     def _run_both(self, cli_args: list[str]) -> tuple[subprocess.CompletedProcess[str], subprocess.CompletedProcess[str]]:
@@ -309,6 +382,47 @@ class PythonRustParityTests(unittest.TestCase):
                 py_proc, rs_proc = self._run_both(["fidelity", "--json", str(pair[0]), str(pair[1])])
                 self.assertEqual(py_proc.returncode, rs_proc.returncode)
                 self.assertEqual(json.loads(py_proc.stdout), json.loads(rs_proc.stdout))
+
+    def test_scan_genre_parity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mixed_en = root / "mixed_en.md"
+            mixed_en.write_text(
+                "I hope this email finds you well.\n"
+                "Let's be honest. Drop your thoughts in the comments.\n"
+                "Figures are not guaranteed production numbers.\n"
+                "An unexpected error has occurred.\n"
+                "Overall positive progress this quarter.\n"
+                "Blazing-fast and effortless setup.\n"
+                "What's your take on this?\n",
+                encoding="utf-8",
+            )
+            mixed_ko = root / "mixed_ko.md"
+            mixed_ko.write_text(
+                "솔직히 말씀드릴게요. 댓글로 경험을 나눠 주세요.\n"
+                "운영 확정 수치가 아닙니다.\n"
+                "프로젝트가 존재하지 않습니다.\n"
+                "바쁘신 와중에 연락드립니다.\n"
+                "전반적으로 긍정적인 성과를 달성했습니다.\n"
+                "강력하고 직관적인 도구입니다.\n",
+                encoding="utf-8",
+            )
+
+            for lang, target in [("en", mixed_en), ("ko", mixed_ko)]:
+                for genre in ch.SUPPORTED_GENRES:
+                    py_proc, rs_proc = self._run_both(
+                        ["scan", "--lang", lang, "--genre", genre, "--json", str(target)]
+                    )
+                    self.assertEqual(
+                        py_proc.returncode,
+                        rs_proc.returncode,
+                        f"lang={lang} genre={genre} py={py_proc.stderr} rs={rs_proc.stderr}",
+                    )
+                    self.assertEqual(
+                        json.loads(py_proc.stdout),
+                        json.loads(rs_proc.stdout),
+                        f"JSON mismatch for lang={lang} genre={genre}",
+                    )
 
 
 if __name__ == "__main__":

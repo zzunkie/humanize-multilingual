@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Zero-dependency multilingual AI-tell scanner and edit fidelity checker.
 
-Supports 9 languages: en, ko, ja, zh-Hans, zh-Hant, es, de, fr, pt-BR.
+Supports 9 languages (en, ko, ja, zh-Hans, zh-Hant, es, de, fr, pt-BR) and 7 genres (ui, sns, deck, blog, email, report, docs).
 
 Usage:
-  python3 scripts/check_humanize.py scan [--lang auto|CODE] [--json] [--strict] [--patterns FILE] <path>...
+  python3 scripts/check_humanize.py scan [--lang auto|CODE] [--genre all|GENRE] [--json] [--strict] [--patterns FILE] <path>...
   python3 scripts/check_humanize.py fidelity [--json] <original> <rewritten>
 """
 
@@ -20,9 +20,10 @@ from pathlib import Path
 from typing import Any
 
 SUPPORTED_LANGS = ("en", "ko", "ja", "zh-Hans", "zh-Hant", "es", "de", "fr", "pt-BR")
+SUPPORTED_GENRES = ("all", "ui", "sns", "deck", "blog", "email", "report", "docs")
 DEFAULT_PATTERNS_PATH = Path(__file__).resolve().parent.parent / "rules" / "patterns.json"
 
-CompiledRule = tuple[str, str, re.Pattern[str], str]
+CompiledRule = tuple[str, str, re.Pattern[str], str, tuple[str, ...]]
 CompiledRuleSet = tuple[list[CompiledRule], dict[str, list[CompiledRule]]]
 
 _DEFAULT_RULES_CACHE: CompiledRuleSet | None = None
@@ -30,12 +31,19 @@ _DEFAULT_RULES_CACHE: CompiledRuleSet | None = None
 
 def _compile_rule(entry: dict[str, Any]) -> CompiledRule:
     flags = re.IGNORECASE if entry.get("ignore_case", False) else 0
+    raw_genres = entry.get("genres") or ()
+    genres = tuple(str(g) for g in raw_genres)
     return (
         str(entry["id"]),
         str(entry["severity"]),
         re.compile(str(entry["pattern"]), flags),
         str(entry["message"]),
+        genres,
     )
+
+
+def _rule_matches_genre(rule_genres: tuple[str, ...], genre_arg: str) -> bool:
+    return genre_arg == "all" or not rule_genres or genre_arg in rule_genres
 
 
 def load_patterns(patterns_path: Path | None = None) -> CompiledRuleSet:
@@ -123,8 +131,14 @@ def extract_json_strings(obj: Any) -> list[str]:
 def scan_file(
     path: Path,
     lang_arg: str,
-    rules_set: CompiledRuleSet | None = None,
+    rules_set: CompiledRuleSet | Path | None = None,
+    genre_arg: str = "all",
+    *,
+    patterns_path: Path | None = None,
 ) -> list[Finding]:
+    if genre_arg not in SUPPORTED_GENRES:
+        raise ValueError(f"Unsupported genre '{genre_arg}'; expected one of: {', '.join(SUPPORTED_GENRES)}")
+
     raw = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".json":
         data = json.loads(raw)
@@ -135,10 +149,22 @@ def scan_file(
         prose = mask_code_regions(body)
 
     lang = detect_lang(path, prose) if lang_arg == "auto" else lang_arg
-    common_rules, lang_rules = rules_set if rules_set is not None else get_default_rules()
-    rules = common_rules + lang_rules.get(lang, [])
+    if patterns_path is not None:
+        common_rules, lang_rules = load_patterns(patterns_path)
+    elif rules_set is None:
+        common_rules, lang_rules = get_default_rules()
+    elif isinstance(rules_set, (Path, str)):
+        common_rules, lang_rules = load_patterns(Path(rules_set))
+    else:
+        common_rules, lang_rules = rules_set
+
+    rules = [
+        rule
+        for rule in (common_rules + lang_rules.get(lang, []))
+        if _rule_matches_genre(rule[4], genre_arg)
+    ]
     findings: list[Finding] = []
-    for rule_id, severity, pattern, message in rules:
+    for rule_id, severity, pattern, message, _ in rules:
         for m in pattern.finditer(prose):
             line_no = line_offset + prose.count("\n", 0, m.start()) + 1
             findings.append(
@@ -259,6 +285,12 @@ def main() -> int:
 
     p_scan = sub.add_parser("scan", help="Scan files or folders for language-specific AI tells.")
     p_scan.add_argument("--lang", default="auto", choices=("auto",) + SUPPORTED_LANGS)
+    p_scan.add_argument(
+        "--genre",
+        default="all",
+        choices=SUPPORTED_GENRES,
+        help="Genre filter (default: all).",
+    )
     p_scan.add_argument("--json", action="store_true", dest="as_json")
     p_scan.add_argument("--strict", action="store_true", help="Exit 1 on warnings (or info+warnings).")
     p_scan.add_argument(
@@ -281,7 +313,7 @@ def main() -> int:
         files = collect_paths(args.paths)
         all_findings: list[Finding] = []
         for f in files:
-            all_findings.extend(scan_file(f, args.lang, rules_set=rules_set))
+            all_findings.extend(scan_file(f, args.lang, rules_set=rules_set, genre_arg=args.genre))
         if args.as_json:
             print(json.dumps([asdict(x) for x in all_findings], ensure_ascii=False, indent=2))
         else:

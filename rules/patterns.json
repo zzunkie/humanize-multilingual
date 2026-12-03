@@ -20,6 +20,62 @@
       "pattern": "(?m)^[ \\t]*(?:[-*]|#{1,4})\\s*[💡🚀✨✅✓❌⚠️🎯📌🔥]\\s*",
       "ignore_case": false,
       "message": "Decorative emoji prefix on bullet or heading; remove unless intentionally styled."
+    },
+    {
+      "id": "GENRE-SNS-01",
+      "severity": "warn",
+      "genres": ["sns"],
+      "pattern": "(?:\\bdrop your thoughts in the comments\\b|\\bwhat do you think\\?\\s*comment below\\b|댓글로 (?:의견|경험)을 나눠 주세요|コメントで教えてください|欢迎在评论区留言|歡迎在留言區分享|\\bdéjalo en los comentarios\\b|\\bschreib es in die Kommentare\\b|\\bdites-le en commentaire\\b|\\bconta nos comentários\\b)",
+      "ignore_case": true,
+      "message": "Copy-paste CTA cliché; keep engagement by replacing it with a specific question tied to the post."
+    },
+    {
+      "id": "GENRE-SNS-02",
+      "severity": "warn",
+      "genres": ["sns"],
+      "pattern": "(?:\\blet['’]?s be honest\\.?|\\bhere['’]?s the brutal truth:|솔직히 말씀드릴게요|正直に言います|说实话[，,]|老實說[，,]|\\bseamos honestos\\b|\\behrlich gesagt\\b|\\bsoyons honnêtes\\b|\\bsendo bem sincero\\b)",
+      "ignore_case": true,
+      "message": "Theatrical SNS opener; open directly with the concrete event, result, or observation."
+    },
+    {
+      "id": "GENRE-DECK-01",
+      "severity": "warn",
+      "genres": ["deck"],
+      "pattern": "(?:\\bnot guaranteed production (?:numbers|figures)\\b|\\bsubject to change depending on\\b|운영 확정 수치가 아닙니다|운영 수치가 아닙니다|상황에 따라.*변동될 수 있습니다|구조적 한계가 존재합니다|극대화하는 솔루션을 제공|本番保証値ではありません|仅供参考.*不构成承诺|僅供參考.*不構成承諾)",
+      "ignore_case": true,
+      "message": "Defensive slide hedge or B2B filler; replace with one concise factual scope note."
+    },
+    {
+      "id": "GENRE-UI-01",
+      "severity": "warn",
+      "genres": ["ui"],
+      "pattern": "(?:\\ban unexpected error has occurred\\b|\\bplease kindly try again\\b|존재하지 않습니다|발생하였습니다|시도해 주시기 바랍니다|효율적인 워크플로를 시작해 보세요|予期しないエラーが発生いたしました|发生了一个意外错误|發生了非預期的錯誤)",
+      "ignore_case": true,
+      "message": "Stiff, over-polite, or cheerleader UI copy; state what happened and the next concrete action directly."
+    },
+    {
+      "id": "GENRE-EMAIL-01",
+      "severity": "warn",
+      "genres": ["email"],
+      "pattern": "(?:\\bi hope this email finds you well\\b|\\bplease do not hesitate to reach out\\b|\\bat your earliest convenience\\b|바쁘신 와중에 연락드립니다|귀사의 무궁한 발전을 기원합니다|\\bespero que este correo te encuentre bien\\b|\\bich hoffe, diese e-mail erreicht sie\\b|\\bj['’]espère que cet e-mail vous trouve bien\\b|\\bespero que este e-mail o encontre bem\\b)",
+      "ignore_case": true,
+      "message": "Stock AI email opener or servile closer; state the purpose and requested action plainly."
+    },
+    {
+      "id": "GENRE-REPORT-01",
+      "severity": "warn",
+      "genres": ["report"],
+      "pattern": "(?:\\boverall positive (?:progress|results)\\b|\\bmeaningful improvements across\\b|전반적으로 긍정적인 성과|종합적으로 판단컨대|全体的に良好な成果|总体呈现积极态势|整體呈現正向發展)",
+      "ignore_case": true,
+      "message": "Vague evaluative filler in report; state the measured delta, scope, and concrete outcome."
+    },
+    {
+      "id": "GENRE-DOCS-01",
+      "severity": "warn",
+      "genres": ["docs"],
+      "pattern": "(?:\\bpowerful and intuitive\\b|\\beffortless setup\\b|\\bblazing[- ]fast\\b|강력하고 직관적인|強力で直感的な|强大且直观|強大且直覺)",
+      "ignore_case": true,
+      "message": "Marketing hype inside technical docs; describe exact behavior, inputs, or measured latency instead."
     }
   ],
   "languages": {
@@ -69,6 +125,7 @@
       {
         "id": "EN-07",
         "severity": "info",
+        "genres": ["sns", "blog"],
         "pattern": "(?m)^\\s*(?:curious\\s+how\\s+(?:everyone|others|you)\\b|how\\s+are\\s+you\\s+handling\\b|what'?s\\s+your\\s+take\\b|want\\s+me\\s+to\\s+expand\\s+on\\b)",
         "ignore_case": true,
         "message": "Engagement-bait closer or leaked assistant follow-up prompt."

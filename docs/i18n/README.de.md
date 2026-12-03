@@ -2,101 +2,134 @@
 
 [English](../../README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-Hans.md) | [繁體中文](README.zh-Hant.md) | [Español](README.es.md) | **Deutsch** | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
 
-Ein Skill-Paket für Coding-Agenten mit zwei funktionsgleichen Prüfwerkzeugen in **Python (ohne externe Abhängigkeiten)** und **Rust (einzelnes Binary)**, das typische KI-Floskeln und englische Übersetzungsmuster in **9 Sprachen** erkennt und entfernt:
+Ein Skill-Paket für Coding-Agenten mit zwei funktionsgleichen Prüfwerkzeugen in **Python (ohne externe Abhängigkeiten)** und **Rust (einzelnes Binary)**, das typische KI-Floskeln und englische Übersetzungsmuster in **9 Sprachen × 7 Genres** erkennt und entfernt:
 
-`en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
+- **9 Sprachen**: `en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
+- **7 Genres**: `ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
 Funktioniert mit **Claude Code**, **Codex**, **Antigravity CLI** und **Cursor**. Das Paket entstand bei der Redaktion der neunsprachigen Produktseite und 117 lokalisierter Blogbeiträge für [Yardlet](https://github.com/zzunkie/yardlet) und wurde anhand von Stilanalysen muttersprachlicher Entwickler-Communities weiter geschärft.
 
 ## Funktionsweise
 
-Das Werkzeug ersetzt keine Wörter blind und blockiert auch keine Texte pauschal. Es nutzt eine dreistufige Prüfschleife:
+Das Werkzeug ersetzt keine Wörter blind und bügelt nicht jeden Text auf denselben trockenen Ton herunter. Das Prinzip lautet: **Den Zweck jedes Genres bewahren und nur KI-Muster streichen.** Bei Social-Media-Beiträgen (`sns`) ersetzt es Copy-Paste-CTAs durch eine konkrete Anschlussfrage zum Thema statt die Interaktion zu löschen, und in Folien (`deck`) verdichtet es apologetische Haftungsausschlüsse zu einer sachlichen Fußnote. Der Ablauf hat drei Schritte:
 
-1. **Vorab-Scan (`scan`)**: Der Python- oder Rust-Checker liest die Datei (überspringt dabei Codeblöcke und Inline-Code) und meldet `warn`-Treffer (eindeutige KI-Floskeln, englische Calques, regionale Begriffsfehler) sowie `info`-Hinweise (kontextabhängige Stilmerkmale wie Nominalstil) samt exakter Zeilennummer. Dateien werden dabei nie verändert.
-2. **Umschreiben durch den Agenten**: Dein Coding-Agent liest den passenden Leitfaden in [`rules/de.md`](../../rules/de.md) (oder der jeweiligen Zielsprache) zusammen mit dem Scan-Bericht und formuliert den Text so um, wie ein deutschsprachiger Entwickler ihn direkt schreiben würde.
-3. **Nachprüfung und Treuetest (`scan` + `fidelity`)**: Ein erneuter `scan`-Lauf bestätigt, dass keine Warnungen mehr offen sind. Anschließend prüft `fidelity <original> <rewritten>`, ob Zahlen, URLs, Fußnoten, Codeblöcke, YAML-Felder (`slug`/`date`), JSON-Schlüssel und `{n}`-Platzhalter unverändert geblieben sind. Beide Befehle liefern bei Verstößen den Exit-Code `1` und eignen sich direkt für CI oder Pre-Commit-Hooks.
+1. **Vorab-Scan (`scan`)**: Der Python- oder Rust-Checker liest die Datei (überspringt Codeblöcke und Inline-Code) und meldet `warn`-Treffer (KI-Floskeln, englische Calques, regionale Begriffsfehler, genrespezifische Muster) sowie `info`-Hinweise (kontextabhängige Stilmerkmale wie Nominalstil) samt exakter Zeilennummer. Dateien werden dabei nie verändert.
+2. **Genre-bewusstes Umschreiben**: Dein Coding-Agent liest sowohl [`rules/de.md`](../../rules/de.md) (oder die jeweilige Zielsprache) als auch [`genres/<genre>.md`](../../genres/sns.md) zusammen mit dem Scan-Bericht und passt den Text an Sprache und Medium an.
+3. **Nachprüfung und Treuetest (`scan` + `fidelity`)**: Ein erneuter Lauf von `scan --lang <code|auto> --genre <genre>` prüft offene Warnungen, und `fidelity <original> <rewritten>` kontrolliert, ob Zahlen, URLs, Fußnoten, Codeblöcke, YAML-Felder (`slug`/`date`), JSON-Schlüssel und `{n}`-Platzhalter unverändert geblieben sind. Beide Befehle liefern bei Verstößen den Exit-Code `1` für CI oder Pre-Commit-Hooks.
 
 ## Beispiele auf Deutsch
 
-Jedes Beispiel unten behält exakt dieselben Fakten, denselben Umfang und dieselben Zahlen (`fidelity` PASS) und entfernt dabei KI-Floskeln sowie englische Übersetzungsmuster.
+Jedes Beispiel unten behält exakt dieselben Fakten, denselben Umfang und dieselben Zahlen (`fidelity` PASS) und passt den Ton gezielt an das jeweilige Genre an.
 
-### 1. Produkt- und UI-Text (`produktseite.md`)
+### 1. Produkt- und UI-Text (`--genre ui`)
 
 Vorher:
 
 ```text
-Darüber hinaus übernimmt die App die Bereitstellung für eine Vielzahl von Agenten-CLIs und lässt sie nahtlos nebeneinander in einem nativen Mac-Fenster laufen, ohne Hooks, Wrapper oder Änderungen an den Einstellungen.
+Überschrift: Schlanker Arbeitsbereich für die Bereitstellung mehrerer Agenten-CLIs, nahtlos in einem Fenster.
+Leerzustand: Es existieren noch keine Projekte. Erstelle jetzt eines, um mühelos neue Möglichkeiten zu entdecken!
+Fehlermeldung: Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es zu einem späteren Zeitpunkt erneut.
+```
+
+Nachher:
+
+```text
+Überschrift: Schlanker Arbeitsbereich, der mehrere Agenten-CLIs nebeneinander in einem Fenster startet.
+Leerzustand: Noch keine Projekte. Öffne einen Ordner, um deine erste Aufgabe zu starten.
+Fehlermeldung: Die Anfrage ließ sich nicht speichern. Versuche es gleich noch einmal.
+```
+
+Warum geändert: KI-Füllwörter (`nahtlos`, `mühelos`), den schwerfälligen Nominalstil (`die Bereitstellung`) und die umständliche Fehlermeldung (`Ein unerwarteter Fehler ist aufgetreten`) durch direkte Verben und einen klaren nächsten Schritt ersetzt.
+
+### 2. Social-Media-Beitrag (`--genre sns` · LinkedIn, X, Threads)
+
+Vorher:
+
+```text
+Ehrlich gesagt. 🚀
+Der wahre Produktivitätskiller im Team ist nicht die Arbeitslast. Es sind unnötige Regeltermine.
+
+Darüber hinaus sparte der Wechsel von 4 wöchentlichen Meetings auf asynchrone Dokumente 3 Stunden pro Person und Woche. Eine klare Regelung spielt eine entscheidende Rolle für schnellere Entscheidungen:
+✨ Termine ohne schriftliche Agenda absagen
+✨ Entscheidungen in einem 5-Zeilen-Dokument festhalten
+✨ Rückfragen direkt im Dokument-Thread klären
+
+Smarter arbeiten, nicht härter. Was denkst du? Schreib es in die Kommentare! 👇
 ```
 
 Was der Checker meldet:
 
 ```text
-$ humanize-check scan --lang de produktseite.md
-produktseite.md:1 [de/DE-01/warn] 'Darüber hinaus' -> Typische KI-Floskel im Deutschen.
-produktseite.md:1 [de/DE-01/warn] 'nahtlos' -> Typische KI-Floskel im Deutschen.
-produktseite.md:1 [de/DE-02/info] 'die Bereitstellung' -> Schwerfälliger Nominalstil; direktes Verb prüfen.
-produktseite.md:1 [de/DE-04/warn] 'eine Vielzahl von' -> Generische Makro-Einleitung oder aufgeblähte Mengenangabe.
-Summary: 3 warn, 1 info across 1 file(s).
-```
-
-Nach dem Umschreiben mit [`rules/de.md`](../../rules/de.md):
-
-```text
-Die App startet mehrere Agenten-CLIs nebeneinander in einem nativen Mac-Fenster, ohne Hooks, Wrapper oder Änderungen an den Einstellungen.
-```
-
-Warum geändert: KI-Füllwörter (`Darüber hinaus`, `nahtlos`), die aufgeblähte Mengenangabe (`eine Vielzahl von`) und den Nominalstil (`die Bereitstellung`) durch ein direktes Verb (`startet`) ersetzt.
-
-### 2. Absatz aus einem Technikblog (`blog-entwurf.md`)
-
-Vorher:
-
-```text
-Eine hohe Cache-Trefferquote spielt eine entscheidende Rolle, um Token-Kosten im Rahmen zu halten.
-In der Praxis zeigt sich jedoch ein vielschichtiges Bild: Es lässt sich festhalten, dass über 8 Tage an Sitzungen zwar 98% aller Tokens aus Cache-Lesezugriffen stammten, diese aber nur 52% der Gesamtkosten ausmachten.
-Der Grund liegt darin, dass jeder Cache-Miss einen deutlich teureren Schreibvorgang auslöst.
-Abschließend lässt sich sagen, dass diese teuren Cache-Schreibvorgänge bei Misses den Rest der Rechnung treiben.
-```
-
-Was der Checker meldet:
-
-```text
-$ humanize-check scan --lang de blog-entwurf.md
-blog-entwurf.md:1 [de/DE-03/warn] 'spielt eine entscheidende Rolle' -> Englischer Calque oder KI-Hype-Formel.
-blog-entwurf.md:2 [de/DE-01/warn] 'Es lässt sich festhalten' -> Typische KI-Floskel im Deutschen.
-blog-entwurf.md:2 [de/DE-05/warn] 'vielschichtiges' -> KI-typisches Fülladjektiv; konkretes technisches Merkmal nennen.
-blog-entwurf.md:4 [de/DE-01/warn] 'Abschließend lässt sich sagen' -> Typische KI-Floskel im Deutschen.
+$ humanize-check scan --lang de --genre sns sns-entwurf.md
+sns-entwurf.md:1 [de/GENRE-SNS-02/warn] 'Ehrlich gesagt' -> Theatrical SNS opener; open directly with the concrete event, result, or observation.
+sns-entwurf.md:4 [de/DE-01/warn] 'Darüber hinaus' -> Typische KI-Floskel im Deutschen.
+sns-entwurf.md:4 [de/DE-03/warn] 'spielt eine entscheidende Rolle' -> Englischer Calque oder KI-Hype-Formel.
+sns-entwurf.md:9 [de/GENRE-SNS-01/warn] 'Schreib es in die Kommentare' -> Copy-paste CTA cliché; keep engagement by replacing it with a specific question tied to the post.
 Summary: 4 warn, 0 info across 1 file(s).
 ```
 
-Nach dem Umschreiben mit [`rules/de.md`](../../rules/de.md) (derselbe Dreischritt in drei Sätzen, dieselben Zahlen):
+Nach dem Umschreiben mit [`rules/de.md`](../../rules/de.md) + [`genres/sns.md`](../../genres/sns.md):
 
 ```text
-Bei einer hohen Cache-Trefferquote rechnet man mit niedrigen Token-Kosten, doch die Sitzungen aus 8 Tagen zeigten etwas anderes.
-Cache-Lesezugriffe machten 98% aller Tokens aus, aber nur 52% der Gesamtkosten.
-Jeder Cache-Miss löst einen deutlich teureren Schreibvorgang aus, und genau diese Schreibkosten treiben den Rest der Rechnung.
+4 wöchentliche Meetings durch kurze asynchrone Dokumente zu ersetzen, hat uns 3 Stunden pro Person und Woche gespart.
+
+Wir halten uns an drei einfache Regeln: Ohne schriftliche Agenda fällt der Termin aus, Entscheidungen landen in einem 5-Zeilen-Dokument und Rückfragen bleiben im Thread.
+
+Ohne diese Meetings fallen Entscheidungen deutlich schneller. Welchen Regeltermin hat dein Team zuerst gestrichen?
 ```
 
-Warum geändert: KI-Floskeln (`spielt eine entscheidende Rolle`, `Es lässt sich festhalten`, `Abschließend lässt sich sagen`) und das Fülladjektiv (`vielschichtiges`) gestrichen, ohne den Aufbau, die Begründung oder die Messwerte (`8`, `98%`, `52%`) zu verkürzen.
+Warum geändert: Den theatralischen Einstieg (`Ehrlich gesagt. 🚀`), KI-Floskeln (`Darüber hinaus`, `spielt eine entscheidende Rolle`), die Emoji-Liste und den Slogan (`Smarter arbeiten, nicht härter`) gestrichen und den Standard-CTA (`Schreib es in die Kommentare!`) durch eine konkrete Frage zum Thema ersetzt, statt die Diskussion abzuschneiden.
 
 Abschlussprüfung:
 
 ```text
-$ humanize-check scan --lang de --strict blog-final.md
+$ humanize-check scan --lang de --genre sns --strict sns-final.md
 PASS: 0 findings across 1 file(s).
 
-$ humanize-check fidelity blog-entwurf.md blog-final.md
+$ humanize-check fidelity sns-entwurf.md sns-final.md
 PASS: fidelity invariants preserved.
 ```
 
+### 3. Angebot / Präsentationsfolie (`--genre deck`)
+
+Vorher:
+
+```text
+Titel: Versorgungslücke im mehrsprachigen Nacht-Support: Erwartete Wirkung der automatisierten Erstbearbeitung
+Text: Bei einer Besetzung von 09:00-18:00 warten 51% der Anfragen aus dem Ausland bis zum nächsten Morgen. Dieser ganzheitliche Ansatz automatisiert die 41% Routineanfragen zu Buchungen und Richtlinien nahtlos.
+Fußnote: Hinweis: Die Zahlen stammen aus einer Stichprobe über 4 Monate und sind keine verbindlichen Produktionswerte. Die Integrationsdauer von 2 Wochen kann je nach Datenlage abweichen.
+```
+
+Nachher:
+
+```text
+Titel: 51% der Auslandsanfragen treffen außerhalb der Geschäftszeiten ein. KI löst die 41% Routinefälle sofort.
+Text: Bei einer Besetzung von 09:00-18:00 bleiben nächtliche Anfragen bis zum Morgen liegen. Routineanfragen zu Buchungen und Richtlinien bearbeitet die KI rund um die Uhr.
+Fußnote: Anfragen-Stichprobe über 4 Monate · Standardintegration in 2 Wochen.
+```
+
+Warum geändert: Den Doppelpunkt-Titel in eine klare Kernaussage verwandelt, KI-Füllwörter (`ganzheitliche`, `nahtlos`) gestrichen und defensive Einschränkungen (`keine verbindlichen Produktionswerte`, `kann je nach Datenlage abweichen`) zu einer sachlichen Fußnote verdichtet.
+
+## Unterstützte Genres (`--genre`)
+
+| Genre | Leitfaden | Bewahrter Zweck | Was entfernt wird |
+| --- | --- | --- | --- |
+| `ui` | [genres/ui.md](../../genres/ui.md) | Kurze Beschriftungen, klarer nächster Schritt | Wörtliche UI-Calques, gestelzte Fehlermeldungen, Jubel-Leerzustände |
+| `sns` | [genres/sns.md](../../genres/sns.md) | Persönlicher Ton, themenbezogene Anschlussfrage | Theatralische Einstiege, Emoji-Listen, Scheinkontraste, Copy-Paste-CTAs |
+| `deck` | [genres/deck.md](../../genres/deck.md) | Sofort erfassbare Aussagen, sachliche Rahmenangaben | Doppelpunkt-Titel, apologetische Haftungsausschlüsse, B2B-Füllphrasen |
+| `blog` | [genres/blog.md](../../genres/blog.md) | Eigene Autorenstimme, vollständiges Argument und Messwerte | Lehrbuch-Einleitungen, unbelebte Subjekte, künstliche Schlussabsätze |
+| `email` | [genres/email.md](../../genres/email.md) | Höflicher Ton, klares Anliegen und Frist | Standardfloskeln (`Ich hoffe, diese E-Mail erreicht Sie wohlbehalten`), unterwürfige Schlussformeln |
+| `report` | [genres/report.md](../../genres/report.md) | Fazit zuerst (BLUF), Zuständige und Termine | Vage Bewertungen (`insgesamt positive Entwicklung`), ausweichendes Passiv |
+| `docs` | [genres/docs.md](../../genres/docs.md) | Genaue Befehle, Standardwerte und Grenzen | Marketing-Adjektive (`leistungsstark und intuitiv`), Motivations-Intros |
+
 ## Inhalt des Repositories
 
-- [`SKILL.md`](../../SKILL.md): gemeinsame Bearbeitungsregeln (keine erfundenen Zahlen, Schutz von Codeblöcken, Markdown-Front-Matter, URLs, Fußnoten und JSON-Schlüsseln) samt Sprach-Routing.
-- [`rules/patterns.json`](../../rules/patterns.json): zentrale Regeldatei mit **59 Regex-Regeln** (3 sprachübergreifend und 56 sprachspezifisch für alle 9 Sprachen), identisch genutzt von Python und Rust.
-- [`rules/<lang>.md`](../../rules/de.md): Stilleitfäden für jede der 9 Sprachen zu KI-Floskeln, englischen Lehnübersetzungen, regionalen Varianten (`zh-Hant` Taiwan vs. `zh-Hans`, `pt-BR` vs. europäisches Portugiesisch) und konkreten Vorher/Nachher-Beispielen.
+- [`SKILL.md`](../../SKILL.md): gemeinsame Bearbeitungsregeln plus Routing über **9 Sprachen × 7 Genres**.
+- [`rules/patterns.json`](../../rules/patterns.json): zentrale Regeldatei mit **66 Regex-Regeln** (10 gemeinsame Regeln, davon 7 genrespezifisch, plus 56 sprachspezifische Regeln für alle 9 Sprachen), identisch genutzt von Python und Rust.
+- [`rules/<lang>.md`](../../rules/de.md) und [`genres/<genre>.md`](../../genres/ui.md): eigenständige Stilleitfäden für jede Sprache und jedes Dokumentgenre.
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py): Python-3-CLI allein auf Basis der Standardbibliothek für den sofortigen lokalen Einsatz.
 - [`cli/`](../../cli/) (`humanize-check`): schnelles Rust-CLI (`regex`, `serde`, `serde_json`), das `rules/patterns.json` beim Kompilieren einbettet und in der CI auf identische Ausgabe mit Python geprüft wird.
-- [`install.sh`](../../install.sh): installiert den Skill unter `~/.agents/skills/humanize-multilingual` und legt Symlinks in erkannten Agenten-Verzeichnissen an (`--uninstall` entfernt alles rückstandsfrei).
+- [`install.sh`](../../install.sh): installiert den Skill (`SKILL.md`, `rules/`, `genres/`, `scripts/`) unter `~/.agents/skills/humanize-multilingual` und legt Symlinks in erkannten Agenten-Verzeichnissen an (`--uninstall` entfernt alles rückstandsfrei).
 
 ## Schnellstart
 
@@ -108,14 +141,12 @@ cd humanize-multilingual
 ./install.sh
 ```
 
-Bitte anschließend deinen Coding-Agenten, eine Datei oder einen Sprachordner mit dem Skill `humanize-multilingual` zu überarbeiten, oder rufe das Python-Skript direkt auf:
+Rufe den Python-Checker direkt auf oder bitte deinen Coding-Agenten, `humanize-multilingual` zu nutzen:
 
 ```bash
-# Datei oder Ordner scannen (erkennt Sprache aus Pfad oder Schrift)
-python3 scripts/check_humanize.py scan path/to/posts/
-
-# Bestimmte Sprache mit JSON-Ausgabe prüfen
-python3 scripts/check_humanize.py scan --lang de --json i18n/de.json
+# Datei oder Ordner nach Sprache und Genre scannen
+python3 scripts/check_humanize.py scan --lang de --genre sns post.md
+python3 scripts/check_humanize.py scan --lang auto --genre ui i18n/
 
 # Prüfen, ob alle Fakten und Strukturmarker erhalten blieben
 python3 scripts/check_humanize.py fidelity original.md rewritten.md
@@ -123,23 +154,21 @@ python3 scripts/check_humanize.py fidelity original.md rewritten.md
 
 ### 2. Optional: eigenständiges Rust-CLI (`humanize-check`) installieren
 
-Für CI-Pipelines, Pre-Commit-Hooks oder große mehrsprachige Repositories kannst du das native Binary bauen:
-
 ```bash
 cargo install --path cli
 ```
 
-Das Rust-CLI unterstützt exakt dieselben Flags und dasselbe JSON-Format wie das Python-Skript und bringt `rules/patterns.json` bereits mit (überschreibbar per `--patterns pfad/zu/custom.json`):
+Das Binary unterstützt exakt dieselben Flags (`--lang`, `--genre`, `--json`, `--strict`, `--patterns`) wie das Python-Skript:
 
 ```bash
-humanize-check scan path/to/posts/
-humanize-check scan --lang de --strict docs/de/
+humanize-check scan --lang de --genre deck slides.md
+humanize-check scan --lang auto --genre docs docs/
 humanize-check fidelity original.md rewritten.md
 ```
 
-## Unterstützte Sprachen
+## Unterstützte Sprachen (`--lang`)
 
-Insgesamt enthält [`rules/patterns.json`](../../rules/patterns.json) **59 Regeln**: **3 gemeinsame Regeln** (`COMMON-01` bis `COMMON-03`) und **56 sprachspezifische Regeln** über 9 Sprachen.
+Insgesamt enthält [`rules/patterns.json`](../../rules/patterns.json) **66 Regeln**: **10 gemeinsame Regeln** (3 allgemeine und 7 genrespezifische) sowie **56 sprachspezifische Regeln** über 9 Sprachen.
 
 | Sprache | Code | Übersetztes README | Regelleitfaden | Regeln (`patterns.json`) | Schwerpunkt |
 | --- | --- | --- | --- | --- | --- |
@@ -161,10 +190,10 @@ cargo build --manifest-path cli/Cargo.toml
 python3 -m unittest discover -s tests -v
 ```
 
-`tests/test_checker.py` führt sowohl die Python-Unit-Tests als auch den Paritätsvergleich zwischen Python und Rust aus, sobald `cli/target/debug/humanize-check` gebaut wurde.
+`tests/test_checker.py` führt sowohl die Python-Unit-Tests als auch den Paritätsvergleich zwischen Python und Rust (einschließlich aller `--genre`-Filter) aus, sobald `cli/target/debug/humanize-check` gebaut wurde.
 
 ## Danksagung und Lizenz
 
-Alle Regeldateien, Skripte, Rust-Quellen und Tests in diesem Repository wurden von Grund auf neu geschrieben. Eine Übersicht der einsprachigen Open-Source-Projekte und Stil-Diskussionen aus den jeweiligen Sprach-Communities steht in [CREDITS.md](../../CREDITS.md).
+Alle Regeldateien, Genre-Leitfäden, Skripte, Rust-Quellen und Tests in diesem Repository wurden von Grund auf neu geschrieben. Eine Übersicht der einsprachigen Open-Source-Projekte und Stil-Diskussionen aus den jeweiligen Sprach-Communities steht in [CREDITS.md](../../CREDITS.md).
 
 Veröffentlicht unter der [MIT-Lizenz](../../LICENSE).

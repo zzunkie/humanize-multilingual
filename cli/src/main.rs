@@ -11,6 +11,10 @@ const SUPPORTED_LANGS: &[&str] = &[
     "en", "ko", "ja", "zh-Hans", "zh-Hant", "es", "de", "fr", "pt-BR",
 ];
 
+const SUPPORTED_GENRES: &[&str] = &[
+    "all", "ui", "sns", "deck", "blog", "email", "report", "docs",
+];
+
 const EMBEDDED_PATTERNS: &str = include_str!("../../rules/patterns.json");
 
 #[derive(Debug, Deserialize)]
@@ -21,6 +25,8 @@ struct PatternSpec {
     #[serde(default)]
     ignore_case: bool,
     message: String,
+    #[serde(default)]
+    genres: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -36,6 +42,7 @@ struct CompiledRule {
     severity: String,
     regex: Regex,
     message: String,
+    genres: Vec<String>,
 }
 
 struct CompiledRuleSet {
@@ -130,6 +137,7 @@ fn compile_patterns_str(raw: &str) -> Result<CompiledRuleSet, String> {
                 severity: spec.severity,
                 regex,
                 message: spec.message,
+                genres: spec.genres,
             });
         }
         Ok(out)
@@ -264,9 +272,16 @@ fn is_scannable_ext(path: &Path) -> bool {
         })
 }
 
+fn rule_matches_genre(rule_genres: &[String], genre_arg: &str) -> bool {
+    genre_arg == "all"
+        || rule_genres.is_empty()
+        || rule_genres.iter().any(|g| g == genre_arg)
+}
+
 fn scan_file(
     path: &Path,
     lang_arg: &str,
+    genre_arg: &str,
     rules_set: &CompiledRuleSet,
 ) -> Result<Vec<Finding>, String> {
     let raw = fs::read_to_string(path)
@@ -289,9 +304,17 @@ fn scan_file(
         lang_arg.to_string()
     };
 
-    let mut rules: Vec<&CompiledRule> = rules_set.common.iter().collect();
+    let mut rules: Vec<&CompiledRule> = rules_set
+        .common
+        .iter()
+        .filter(|r| rule_matches_genre(&r.genres, genre_arg))
+        .collect();
     if let Some(lang_rules) = rules_set.languages.get(&lang) {
-        rules.extend(lang_rules.iter());
+        rules.extend(
+            lang_rules
+                .iter()
+                .filter(|r| rule_matches_genre(&r.genres, genre_arg)),
+        );
     }
 
     let file_str = path.to_string_lossy().into_owned();
@@ -696,16 +719,17 @@ fn print_main_help() {
     println!(
         "Multilingual AI-tell scanner and fidelity checker.\n\n\
          Usage:\n  \
-         humanize-check scan [--lang auto|CODE] [--json] [--strict] [--patterns FILE] <path>...\n  \
+         humanize-check scan [--lang auto|CODE] [--genre all|GENRE] [--json] [--strict] [--patterns FILE] <path>...\n  \
          humanize-check fidelity [--json] <original> <rewritten>"
     );
 }
 
 fn print_scan_help() {
     println!(
-        "Usage: humanize-check scan [--lang auto|CODE] [--json] [--strict] [--patterns FILE] <path>...\n\n\
+        "Usage: humanize-check scan [--lang auto|CODE] [--genre all|GENRE] [--json] [--strict] [--patterns FILE] <path>...\n\n\
          Options:\n  \
          --lang CODE        Language code or 'auto' (default: auto)\n  \
+         --genre GENRE      Genre filter: all, ui, sns, deck, blog, email, report, docs (default: all)\n  \
          --json             Output findings as JSON\n  \
          --strict           Exit 1 on any finding (including info)\n  \
          --patterns FILE    Path to custom patterns.json"
@@ -724,8 +748,13 @@ fn is_valid_lang(lang: &str) -> bool {
     lang == "auto" || SUPPORTED_LANGS.contains(&lang)
 }
 
+fn is_valid_genre(genre: &str) -> bool {
+    SUPPORTED_GENRES.contains(&genre)
+}
+
 fn run_scan(args: &[String]) -> ExitCode {
     let mut lang = "auto".to_string();
+    let mut genre = "all".to_string();
     let mut as_json = false;
     let mut strict = false;
     let mut patterns_path: Option<PathBuf> = None;
@@ -761,6 +790,16 @@ fn run_scan(args: &[String]) -> ExitCode {
                     i += 1;
                     continue;
                 }
+                "--genre" => {
+                    i += 1;
+                    if i >= args.len() {
+                        eprintln!("error: --genre requires a value");
+                        return ExitCode::from(2);
+                    }
+                    genre = args[i].clone();
+                    i += 1;
+                    continue;
+                }
                 "--patterns" => {
                     i += 1;
                     if i >= args.len() {
@@ -778,6 +817,11 @@ fn run_scan(args: &[String]) -> ExitCode {
                 }
                 s if s.starts_with("--lang=") => {
                     lang = s["--lang=".len()..].to_string();
+                    i += 1;
+                    continue;
+                }
+                s if s.starts_with("--genre=") => {
+                    genre = s["--genre=".len()..].to_string();
                     i += 1;
                     continue;
                 }
@@ -806,6 +850,15 @@ fn run_scan(args: &[String]) -> ExitCode {
         return ExitCode::from(2);
     }
 
+    if !is_valid_genre(&genre) {
+        eprintln!(
+            "error: invalid --genre '{}'; expected one of: {}",
+            genre,
+            SUPPORTED_GENRES.join(", ")
+        );
+        return ExitCode::from(2);
+    }
+
     if raw_paths.is_empty() {
         eprintln!("error: scan requires at least one path");
         return ExitCode::from(2);
@@ -829,7 +882,7 @@ fn run_scan(args: &[String]) -> ExitCode {
 
     let mut all_findings = Vec::new();
     for file in &files {
-        match scan_file(file, &lang, &rules_set) {
+        match scan_file(file, &lang, &genre, &rules_set) {
             Ok(mut f) => all_findings.append(&mut f),
             Err(e) => {
                 eprintln!("{e}");
@@ -1019,7 +1072,7 @@ mod tests {
         .unwrap();
 
         let rules = load_patterns(None).unwrap();
-        let findings = scan_file(&file, "en", &rules).unwrap();
+        let findings = scan_file(&file, "en", "all", &rules).unwrap();
         assert!(findings.is_empty(), "expected no findings, got {findings:?}");
         let _ = fs::remove_dir_all(&dir);
     }
@@ -1088,7 +1141,7 @@ mod tests {
         for &(lang, name, content, expected) in samples {
             let p = dir.join(name);
             fs::write(&p, content).unwrap();
-            let findings = scan_file(&p, lang, &rules).unwrap();
+            let findings = scan_file(&p, lang, "all", &rules).unwrap();
             let found_ids: HashSet<&str> = findings.iter().map(|f| f.rule_id.as_str()).collect();
             for &exp in expected {
                 assert!(
@@ -1173,10 +1226,73 @@ mod tests {
         )
         .unwrap();
         let rules = load_patterns(None).unwrap();
-        let findings = scan_file(&file, "en", &rules).unwrap();
+        let findings = scan_file(&file, "en", "all", &rules).unwrap();
         assert_eq!(findings.len(), 1);
         assert_eq!(findings[0].line, 6);
         assert_eq!(findings[0].rule_id, "EN-01");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn genre_filtering_isolates_genre_rules() {
+        let dir = make_temp_dir("genres");
+        let file = dir.join("mixed.md");
+        fs::write(
+            &file,
+            "I hope this email finds you well.\n\
+             Let's be honest. Drop your thoughts in the comments.\n\
+             Figures are not guaranteed production numbers.\n\
+             An unexpected error has occurred.\n\
+             Overall positive progress this quarter.\n\
+             This tool offers effortless setup.\n",
+        )
+        .unwrap();
+
+        let rules = load_patterns(None).unwrap();
+
+        let sns_ids: HashSet<String> = scan_file(&file, "en", "sns", &rules)
+            .unwrap()
+            .into_iter()
+            .map(|f| f.rule_id)
+            .collect();
+        assert!(sns_ids.contains("GENRE-SNS-01"));
+        assert!(sns_ids.contains("GENRE-SNS-02"));
+        assert!(!sns_ids.contains("GENRE-EMAIL-01"));
+        assert!(!sns_ids.contains("GENRE-DECK-01"));
+        assert!(!sns_ids.contains("GENRE-UI-01"));
+        assert!(!sns_ids.contains("GENRE-REPORT-01"));
+        assert!(!sns_ids.contains("GENRE-DOCS-01"));
+
+        let email_ids: HashSet<String> = scan_file(&file, "en", "email", &rules)
+            .unwrap()
+            .into_iter()
+            .map(|f| f.rule_id)
+            .collect();
+        assert!(email_ids.contains("GENRE-EMAIL-01"));
+        assert!(!email_ids.contains("GENRE-SNS-01"));
+        assert!(!email_ids.contains("GENRE-SNS-02"));
+        assert!(!email_ids.contains("GENRE-DECK-01"));
+
+        let all_ids: HashSet<String> = scan_file(&file, "en", "all", &rules)
+            .unwrap()
+            .into_iter()
+            .map(|f| f.rule_id)
+            .collect();
+        for expected in [
+            "GENRE-SNS-01",
+            "GENRE-SNS-02",
+            "GENRE-DECK-01",
+            "GENRE-UI-01",
+            "GENRE-EMAIL-01",
+            "GENRE-REPORT-01",
+            "GENRE-DOCS-01",
+        ] {
+            assert!(
+                all_ids.contains(expected),
+                "expected {expected} under --genre all, got {all_ids:?}"
+            );
+        }
+
         let _ = fs::remove_dir_all(&dir);
     }
 }

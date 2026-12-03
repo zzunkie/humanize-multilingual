@@ -2,103 +2,136 @@
 
 [English](../../README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-Hans.md) | [繁體中文](README.zh-Hant.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **Português (BR)**
 
-Um pacote de skills para agentes de código com dois verificadores equivalentes em **Python (sem dependências externas)** e **Rust (binário único)** para remover cacoetes de IA, calques do inglês e vazamentos regionais em **9 idiomas**:
+Um pacote de skills para agentes de código com dois verificadores equivalentes em **Python (sem dependências externas)** e **Rust (binário único)** para remover cacoetes de IA, calques do inglês e vazamentos regionais em **9 idiomas × 7 gêneros**:
 
-`en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
+- **9 idiomas**: `en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
+- **7 gêneros**: `ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
 Funciona no **Claude Code**, **Codex**, **Antigravity CLI** e **Cursor**. Nasceu durante a revisão do site em 9 idiomas e de 117 posts técnicos localizados do [Yardlet](https://github.com/zzunkie/yardlet), e foi refinado com pesquisas em comunidades nativas sobre padrões de escrita de IA em cada idioma.
 
 ## Como funciona
 
-A ferramenta não sai substituindo palavras no escuro nem trava a escrita por padrão. Ela executa um ciclo de revisão em três passos:
+A ferramenta não sai substituindo palavras no escuro nem reduz todo texto ao mesmo tom seco. O princípio é **preservar o propósito de cada gênero e cortar apenas os cacoetes de IA**: em posts sociais (`sns`), troca CTAs copiados e colados por uma pergunta ligada ao tema em vez de eliminar o convite à conversa; em apresentações (`deck`), resume ressalvas defensivas em uma nota curta e factual. O fluxo funciona em três passos:
 
-1. **Varredura inicial (`scan`)**: o verificador em Python ou Rust lê o arquivo (pulando blocos de código e código inline) e aponta alertas `warn` (clichês de IA de alta confiança, calques do inglês, termos de português europeu em textos PT-BR) e avisos `info` (sinais de estilo ligados ao contexto, como gerundismo no fim da frase) com o número exato da linha. Nenhum arquivo é alterado nessa etapa.
-2. **Reescrita pelo agente**: seu agente de código lê o guia correspondente em [`rules/pt-BR.md`](../../rules/pt-BR.md) (ou no idioma desejado) junto com o relatório do scan e reescreve o texto com o vocabulário natural de desenvolvedores no Brasil.
-3. **Nova varredura e checagem de fidelidade (`scan` + `fidelity`)**: rodar `scan` de novo confirma que os alertas sumiram, e `fidelity <original> <rewritten>` confere se números, URLs, notas de rodapé, blocos de código, campos YAML `slug`/`date`, chaves JSON e placeholders `{n}` permaneceram intactos. Os dois comandos retornam código `1` quando há violação, prontos para rodar em CI ou hooks de pre-commit.
+1. **Varredura inicial (`scan`)**: o verificador em Python ou Rust lê o arquivo (pulando blocos de código e código inline) e aponta alertas `warn` (clichês de IA, calques do inglês, termos de português europeu em textos PT-BR e tiques do gênero) e avisos `info` (sinais de estilo ligados ao contexto) com o número exato da linha. Nenhum arquivo é alterado nessa etapa.
+2. **Reescrita consciente do gênero**: seu agente de código lê tanto [`rules/pt-BR.md`](../../rules/pt-BR.md) (ou o idioma desejado) quanto [`genres/<genre>.md`](../../genres/sns.md) junto com o relatório do scan, e reescreve o texto para combinar com o idioma e com o formato.
+3. **Nova varredura e checagem de fidelidade (`scan` + `fidelity`)**: rodar `scan --lang <code|auto> --genre <genre>` verifica se restam alertas, e `fidelity <original> <rewritten>` confere se números, URLs, notas de rodapé, blocos de código, campos YAML `slug`/`date`, chaves JSON e placeholders `{n}` permaneceram intactos. Os dois comandos retornam código `1` quando há violação, prontos para CI ou hooks de pre-commit.
 
 ## Exemplos em português do Brasil
 
-Cada exemplo abaixo preserva exatamente os mesmos fatos, o mesmo escopo e os mesmos números (`fidelity` PASS) enquanto remove clichês de IA, calques do inglês e termos de português europeu.
+Cada exemplo abaixo preserva exatamente os mesmos fatos, o mesmo escopo e os mesmos números (`fidelity` PASS) enquanto ajusta o tom para cada gênero.
 
-### 1. Texto de produto e interface (`copia-ui.md`)
+### 1. Texto de produto e interface (`--genre ui`)
 
 Antes:
 
 ```text
-Vale ressaltar que o app oferece uma experiência fluida para que o utilizador possa aceder aos ficheiros do projeto e rodar vários CLIs no mesmo ecrã, sem hooks nem mudanças na configuração.
+Título: Espaço leve com experiência fluida para o utilizador aceder aos ficheiros no mesmo ecrã.
+Estado vazio: Ainda não existem projetos. Crie um agora para desbloquear todo o potencial sem esforço!
+Erro: Ocorreu um erro inesperado. Por favor, tente novamente mais tarde.
+```
+
+Depois:
+
+```text
+Título: Espaço leve para o usuário acessar os arquivos na mesma tela.
+Estado vazio: Nenhum projeto por enquanto. Abra uma pasta para iniciar sua primeira tarefa.
+Erro: Não foi possível salvar o pedido. Tente de novo em instantes.
+```
+
+Por que mudou: trocamos os termos de português europeu (`utilizador` → `usuário`, `aceder` → `acessar`, `ficheiros` → `arquivos`, `ecrã` → `tela`), cortamos clichês promocionais (`experiência fluida`, `desbloquear todo o potencial`, `sem esforço`) e substituímos o erro genérico (`Ocorreu um erro inesperado`) por ações diretas.
+
+### 2. Post social (`--genre sns` · LinkedIn, X, Threads)
+
+Antes:
+
+```text
+Sendo bem sincero. 🚀
+Quando a produtividade do time trava, não se trata apenas de volume de trabalho, mas sim de reuniões recorrentes desnecessárias.
+
+Fundamentalmente, trocar 4 reuniões semanais por documentos assíncronos economizou 3 horas por pessoa toda semana, confirmando que ter regras claras desempenha um papel crucial para decidir mais rápido:
+✨ Cancelar reuniões sem pauta escrita
+✨ Registrar decisões em um documento de 5 linhas
+✨ Manter dúvidas na thread do documento
+
+Trabalhe de forma mais inteligente, não mais dura. O que você acha? Conta nos comentários! 👇
 ```
 
 O que o verificador aponta:
 
 ```text
-$ humanize-check scan --lang pt-BR copia-ui.md
-copia-ui.md:1 [pt-BR/PT-01/warn] 'Vale ressaltar' -> Expressão batida de IA em português.
-copia-ui.md:1 [pt-BR/PT-01/warn] 'experiência fluida' -> Expressão batida de IA em português.
-copia-ui.md:1 [pt-BR/PT-05/warn] 'utilizador' -> Vazamento de português europeu (PT-PT); em PT-BR use arquivo, usuário, tela, celular, acessar.
-copia-ui.md:1 [pt-BR/PT-05/warn] 'aceder' -> Vazamento de português europeu (PT-PT); em PT-BR use arquivo, usuário, tela, celular, acessar.
-copia-ui.md:1 [pt-BR/PT-05/warn] 'ficheiros' -> Vazamento de português europeu (PT-PT); em PT-BR use arquivo, usuário, tela, celular, acessar.
-copia-ui.md:1 [pt-BR/PT-05/warn] 'ecrã' -> Vazamento de português europeu (PT-PT); em PT-BR use arquivo, usuário, tela, celular, acessar.
-Summary: 6 warn, 0 info across 1 file(s).
+$ humanize-check scan --lang pt-BR --genre sns sns-rascunho.md
+sns-rascunho.md:1 [pt-BR/GENRE-SNS-02/warn] 'Sendo bem sincero' -> Theatrical SNS opener; open directly with the concrete event, result, or observation.
+sns-rascunho.md:2 [pt-BR/PT-06/warn] 'não se trata apenas de volume de trabalho, mas sim de' -> Contraste artificial ou introdução/fechamento mecânico de IA.
+sns-rascunho.md:4 [pt-BR/PT-01/warn] 'Fundamentalmente' -> Expressão batida de IA em português.
+sns-rascunho.md:4 [pt-BR/PT-03/info] ', confirmando que' -> Gerundismo raso no fim da frase; considere dividir a frase.
+sns-rascunho.md:4 [pt-BR/PT-04/warn] 'desempenha um papel crucial' -> Abertura clichê ou metáfora inflada de IA.
+sns-rascunho.md:9 [pt-BR/GENRE-SNS-01/warn] 'Conta nos comentários' -> Copy-paste CTA cliché; keep engagement by replacing it with a specific question tied to the post.
+Summary: 5 warn, 1 info across 1 file(s).
 ```
 
-Depois de reescrever com [`rules/pt-BR.md`](../../rules/pt-BR.md):
+Depois de reescrever com [`rules/pt-BR.md`](../../rules/pt-BR.md) + [`genres/sns.md`](../../genres/sns.md):
 
 ```text
-O app deixa o usuário acessar os arquivos do projeto e rodar vários CLIs na mesma tela, sem hooks nem mudanças na configuração.
+Trocar 4 reuniões semanais por documentos assíncronos curtos liberou 3 horas por pessoa toda semana.
+
+Mantivemos três regras simples: sem pauta escrita não há reunião, decisões vão para um documento de 5 linhas e dúvidas ficam na própria thread.
+
+Cortar essas reuniões acelerou as decisões logo na primeira semana. Qual reunião recorrente o seu time cortou primeiro?
 ```
 
-Por que mudou: trocamos os termos de português europeu (`utilizador` → `usuário`, `aceder` → `acessar`, `ficheiros` → `arquivos`, `ecrã` → `tela`) e cortamos o enchimento de IA (`Vale ressaltar`, `experiência fluida`).
-
-### 2. Parágrafo de blog técnico (`post-blog.md`)
-
-Antes:
-
-```text
-No cenário atual, uma alta taxa de acertos no cache desempenha um papel crucial para manter o custo de tokens sob controle.
-Porém, ao olhar 8 dias de sessões, fica evidente que não se trata apenas de contar acertos, mas sim de medir o peso de cada falha: as leituras de cache somaram 98% dos tokens, mas apenas 52% do custo total.
-Sempre que ocorre um miss, o sistema precisa gravar de novo no cache, e essa escrita custa muito mais caro do que ler.
-Em conclusão, são as escritas de cache nas falhas que puxam o resto da conta.
-```
-
-O que o verificador aponta:
-
-```text
-$ humanize-check scan --lang pt-BR post-blog.md
-post-blog.md:1 [pt-BR/PT-04/warn] 'No cenário atual' -> Abertura clichê ou metáfora inflada de IA.
-post-blog.md:1 [pt-BR/PT-04/warn] 'desempenha um papel crucial' -> Abertura clichê ou metáfora inflada de IA.
-post-blog.md:2 [pt-BR/PT-06/warn] 'não se trata apenas de contar acertos, mas sim de' -> Contraste artificial ou introdução/fechamento mecânico de IA.
-post-blog.md:4 [pt-BR/PT-06/warn] 'Em conclusão' -> Contraste artificial ou introdução/fechamento mecânico de IA.
-Summary: 4 warn, 0 info across 1 file(s).
-```
-
-Depois de reescrever com [`rules/pt-BR.md`](../../rules/pt-BR.md) (mesma linha em três frases, mesmos números):
-
-```text
-Uma taxa alta de acertos no cache costuma sugerir gasto baixo com tokens, mas 8 dias de sessões mostraram outro quadro.
-As leituras de cache responderam por 98% dos tokens, porém só por 52% do custo total.
-Cada miss exige uma escrita de cache bem mais cara do que ler, e são essas gravações que puxam o resto da conta.
-```
-
-Por que mudou: removemos a abertura genérica (`No cenário atual`, `desempenha um papel crucial`), o contraste artificial (`não se trata apenas de ... mas sim de`) e o fechamento mecânico (`Em conclusão`), preservando as três frases, a explicação e os números exatos (`8`, `98%`, `52%`).
+Por que mudou: removemos a abertura teatral (`Sendo bem sincero. 🚀`), o contraste artificial (`não se trata apenas de ... mas sim de`), a lista com emojis e o slogan (`Trabalhe de forma mais inteligente, não mais dura`), trocando o CTA genérico (`Conta nos comentários!`) por uma pergunta ligada ao post em vez de apagar a conversa.
 
 Verificação após a edição:
 
 ```text
-$ humanize-check scan --lang pt-BR --strict post-blog-final.md
+$ humanize-check scan --lang pt-BR --genre sns --strict sns-final.md
 PASS: 0 findings across 1 file(s).
 
-$ humanize-check fidelity post-blog.md post-blog-final.md
+$ humanize-check fidelity sns-rascunho.md sns-final.md
 PASS: fidelity invariants preserved.
 ```
 
+### 3. Proposta / slide de apresentação (`--genre deck`)
+
+Antes:
+
+```text
+Título: Lacuna no atendimento multilíngue noturno: impacto esperado da triagem inicial com IA
+Corpo: No expediente de 09:00-18:00, 51% das solicitações do exterior esperam até a manhã seguinte. Esta solução abrangente automatiza sem esforço a fatia de 41% de dúvidas rotineiras sobre reservas e políticas.
+Rodapé: Nota: os números refletem uma amostra de 4 meses e não são metas garantidas em produção. O prazo de integração de 2 semanas pode variar conforme a prontidão dos dados.
+```
+
+Depois:
+
+```text
+Título: 51% das solicitações do exterior chegam fora do expediente. A IA resolve na hora a fatia de 41% rotineira.
+Corpo: No expediente de 09:00-18:00, dúvidas noturnas ficam sem resposta até a manhã seguinte. A IA responde o tempo todo às perguntas rotineiras sobre reservas e políticas.
+Rodapé: Amostra de 4 meses · integração padrão em 2 semanas.
+```
+
+Por que mudou: transformamos o título com dois-pontos em uma conclusão direta, cortamos clichês B2B (`solução abrangente`, `sem esforço`) e condensamos ressalvas defensivas (`não são metas garantidas em produção`, `pode variar conforme`) em uma única linha factual.
+
+## Gêneros suportados (`--genre`)
+
+| Gênero | Guia | Propósito preservado | O que é cortado |
+| --- | --- | --- | --- |
+| `ui` | [genres/ui.md](../../genres/ui.md) | Rótulos curtos, próxima ação clara | Calques literais de interface, erros burocráticos, estados vazios empolgados demais |
+| `sns` | [genres/sns.md](../../genres/sns.md) | Tom conversacional, pergunta contextual para gerar resposta | Aberturas teatrais, listas com emojis, falsos contrastes, CTAs copiados e colados |
+| `deck` | [genres/deck.md](../../genres/deck.md) | Afirmações diretas, notas factuais de escopo | Títulos com subtítulo após dois-pontos, ressalvas defensivas, enchimento B2B |
+| `blog` | [genres/blog.md](../../genres/blog.md) | Voz autoral, argumento completo e medições | Introduções de apostila, sujeitos inanimados, parágrafos de fechamento forçados |
+| `email` | [genres/email.md](../../genres/email.md) | Tom educado, pedido explícito e prazo | Aberturas prontas (`Espero que este e-mail o encontre bem`), encerramentos servis |
+| `report` | [genres/report.md](../../genres/report.md) | Conclusão primeiro (BLUF), responsáveis e datas | Avaliações vagas (`progresso positivo de modo geral`), passiva evasiva |
+| `docs` | [genres/docs.md](../../genres/docs.md) | Comandos exatos, padrões e restrições | Adjetivos promocionais (`poderoso e intuitivo`), introduções motivacionais |
+
 ## O que vem no repositório
 
-- [`SKILL.md`](../../SKILL.md): regras compartilhadas de edição (nada de inventar números; preserva blocos de código, front matter Markdown, URLs, notas de rodapé e chaves JSON) e roteamento por idioma.
-- [`rules/patterns.json`](../../rules/patterns.json): fonte única com **59 regras regex** (3 comuns e 56 específicas para os 9 idiomas), usada igualmente pelo Python e pelo Rust.
-- [`rules/<lang>.md`](../../rules/pt-BR.md): guias de estilo para cada um dos 9 idiomas cobrindo clichês de IA, traduções literais do inglês, diferenças regionais (`zh-Hant` Taiwan vs. `zh-Hans`, `pt-BR` vs. português europeu) e exemplos de antes e depois.
+- [`SKILL.md`](../../SKILL.md): invariantes compartilhados de edição e roteamento em **9 idiomas × 7 gêneros**.
+- [`rules/patterns.json`](../../rules/patterns.json): fonte única com **66 regras regex** (10 regras comuns, incluindo 7 por gênero, mais 56 específicas para os 9 idiomas), usada igualmente pelo Python e pelo Rust.
+- [`rules/<lang>.md`](../../rules/pt-BR.md) e [`genres/<genre>.md`](../../genres/ui.md): guias originais de estilo para cada idioma e cada gênero de documento.
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py): CLI em Python 3 usando apenas a biblioteca padrão, pronto para rodar localmente sem instalar pacotes.
 - [`cli/`](../../cli/) (`humanize-check`): CLI autônomo em Rust (`regex`, `serde`, `serde_json`) que embute `rules/patterns.json` na compilação e mantém paridade de saída com o script Python (validada em CI).
-- [`install.sh`](../../install.sh): instala o skill em `~/.agents/skills/humanize-multilingual` e cria symlinks nas pastas de agentes encontradas (`--uninstall` remove tudo de forma limpa).
+- [`install.sh`](../../install.sh): instala o skill (`SKILL.md`, `rules/`, `genres/`, `scripts/`) em `~/.agents/skills/humanize-multilingual` e cria symlinks nas pastas de agentes encontradas (`--uninstall` remove tudo de forma limpa).
 
 ## Início rápido
 
@@ -110,14 +143,12 @@ cd humanize-multilingual
 ./install.sh
 ```
 
-Depois peça ao seu agente para revisar um arquivo ou diretório usando o skill `humanize-multilingual`, ou rode o verificador Python direto no terminal:
+Rode o verificador Python direto no terminal ou peça ao seu agente para usar `humanize-multilingual`:
 
 ```bash
-# Escanear um arquivo ou pasta (detecta o idioma pelo caminho ou escrita)
-python3 scripts/check_humanize.py scan path/to/posts/
-
-# Escanear um idioma específico com saída JSON
-python3 scripts/check_humanize.py scan --lang pt-BR --json i18n/pt-BR.json
+# Escanear um arquivo ou pasta filtrando por idioma e gênero
+python3 scripts/check_humanize.py scan --lang pt-BR --genre sns post.md
+python3 scripts/check_humanize.py scan --lang auto --genre ui i18n/
 
 # Conferir se a edição preservou todos os invariantes
 python3 scripts/check_humanize.py fidelity original.md rewritten.md
@@ -125,23 +156,21 @@ python3 scripts/check_humanize.py fidelity original.md rewritten.md
 
 ### 2. Opcional: instalar o CLI autônomo em Rust (`humanize-check`)
 
-Se você quiser um binário nativo único para pipelines de CI, hooks de pre-commit ou repositórios grandes com vários idiomas:
-
 ```bash
 cargo install --path cli
 ```
 
-O binário usa as mesmas flags e o mesmo formato JSON do script Python e já embute `rules/patterns.json` para rodar de qualquer pasta (substituível com `--patterns caminho/custom.json`):
+O binário aceita exatamente as mesmas flags (`--lang`, `--genre`, `--json`, `--strict`, `--patterns`) do script Python:
 
 ```bash
-humanize-check scan path/to/posts/
-humanize-check scan --lang pt-BR --strict docs/pt-BR/
+humanize-check scan --lang pt-BR --genre deck slides.md
+humanize-check scan --lang auto --genre docs docs/
 humanize-check fidelity original.md rewritten.md
 ```
 
-## Idiomas suportados
+## Idiomas suportados (`--lang`)
 
-O arquivo [`rules/patterns.json`](../../rules/patterns.json) reúne **59 regras**: **3 regras comuns** (`COMMON-01` a `COMMON-03`) e **56 regras específicas** distribuídas nos 9 idiomas.
+O arquivo [`rules/patterns.json`](../../rules/patterns.json) reúne **66 regras**: **10 regras comuns** (3 gerais e 7 por gênero) e **56 regras específicas** distribuídas nos 9 idiomas.
 
 | Idioma | Código | README traduzido | Guia de regras | Regras (`patterns.json`) | Foco principal |
 | --- | --- | --- | --- | --- | --- |
@@ -163,10 +192,10 @@ cargo build --manifest-path cli/Cargo.toml
 python3 -m unittest discover -s tests -v
 ```
 
-`tests/test_checker.py` roda os testes unitários em Python e a checagem de paridade entre Python e Rust sempre que `cli/target/debug/humanize-check` estiver compilado.
+`tests/test_checker.py` roda os testes unitários em Python e a checagem de paridade entre Python e Rust (incluindo todos os filtros `--genre`) sempre que `cli/target/debug/humanize-check` estiver compilado.
 
 ## Créditos e licença
 
-Todos os arquivos de regras, scripts, código Rust e testes deste repositório foram escritos do zero. Veja [CREDITS.md](../../CREDITS.md) para consultar os projetos open source monolíngues e discussões de comunidades nativas que orientaram este pacote.
+Todos os arquivos de regras, guias de gênero, scripts, código Rust e testes deste repositório foram escritos do zero. Veja [CREDITS.md](../../CREDITS.md) para consultar os projetos open source monolíngues e discussões de comunidades nativas que orientaram este pacote.
 
 Distribuído sob a [Licença MIT](../../LICENSE).

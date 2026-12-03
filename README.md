@@ -2,99 +2,134 @@
 
 **English** | [한국어](docs/i18n/README.ko.md) | [日本語](docs/i18n/README.ja.md) | [简体中文](docs/i18n/README.zh-Hans.md) | [繁體中文](docs/i18n/README.zh-Hant.md) | [Español](docs/i18n/README.es.md) | [Deutsch](docs/i18n/README.de.md) | [Français](docs/i18n/README.fr.md) | [Português (BR)](docs/i18n/README.pt-BR.md)
 
-An agent skill pack with dual **Python (zero-dependency)** and **Rust (single-binary)** checkers for removing AI writing tells and English-to-target translationese across **9 languages**:
-
-`en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
+An agent skill pack with dual **Python (zero-dependency)** and **Rust (single-binary)** checkers for removing AI writing tells and English-to-target translationese across **9 languages** (`en`, `ko`, `ja`, `zh-Hans`, `zh-Hant`, `es`, `de`, `fr`, `pt-BR`) and **7 document genres** (`ui`, `sns`, `deck`, `blog`, `email`, `report`, `docs`).
 
 Works with **Claude Code**, **Codex**, **Antigravity CLI**, and **Cursor**. Built while editing the 9-language product site and 117 localized blog posts for [Yardlet](https://github.com/zzunkie/yardlet), and refined with native-community AI-tell research across each language.
 
 ## How it works
 
-This tool does not blindly find-and-replace words or block writing outright. It runs a three-step review loop:
+This tool does not blindly find-and-replace words or flatten every text into the same dry tone. It preserves each genre's purpose (for example, keeping genuine contextual questions in social posts and concise factual caveats in slide decks) through a three-step loop:
 
-1. **Pre-scan (`scan`):** The Python or Rust checker reads the file (automatically skipping fenced code blocks and inline code) and flags `warn` (high-confidence AI clichés, English calques, regional leaks) and `info` (context-dependent style cues) with exact line numbers. The checker never mutates files.
-2. **Agent rewrite:** Your coding agent reads the matching `rules/<lang>.md` guide alongside the scan report and rewrites the prose so it reads like a native developer wrote it directly.
-3. **Post-scan and fidelity check (`scan` + `fidelity`):** Re-running `scan` verifies remaining warnings, and `fidelity <original> <rewritten>` checks that numbers, URLs, footnotes, code blocks, YAML `slug`/`date`, JSON keys, and `{n}` placeholders stayed intact. Both commands exit `1` on violations, so you can also wire them into CI or pre-commit hooks as a quality gate.
+1. **Pre-scan (`scan`):** The Python or Rust checker reads the file (skipping fenced code blocks and inline code) and flags `warn` (AI clichés, English calques, regional leaks, genre-specific tells) and `info` (context-dependent style cues) with exact line numbers. The checker never mutates files.
+2. **Genre-aware agent rewrite:** Your coding agent reads both `rules/<lang>.md` and `genres/<genre>.md` alongside the scan output and rewrites the text so it fits the language and the medium.
+3. **Post-scan and fidelity check (`scan` + `fidelity`):** Re-running `scan --lang <code|auto> --genre <genre>` verifies remaining warnings, and `fidelity <original> <rewritten>` checks that numbers, URLs, footnotes, code blocks, YAML `slug`/`date`, JSON keys, and `{n}` placeholders stayed intact. Both commands exit `1` on violations for optional CI or pre-commit gating.
 
 ## Examples
 
-Every example below preserves the exact same facts, scope, and numbers (`fidelity` PASS) while removing AI clichés and translationese.
+Every example below preserves the exact same facts, scope, and numbers (`fidelity` PASS) while adapting the tone to each genre.
 
-### 1. Product copy (stripping AI marketing clichés)
+### 1. Product UI copy (`--genre ui`)
 
 Before:
 
 ```text
-Yardlet seamlessly bridges the gap between multiple agent CLIs and boasts a
-native Mac app that runs them side by side without hooks, wrappers, or settings
-changes.
+Headline: Lightweight, seamlessly integrated, game-changing workspace.
+Empty state: No projects exist yet. Create one now to effortlessly unlock new possibilities!
+Error: An unexpected error has occurred. Please kindly try again later.
 ```
 
 After:
 
 ```text
-Yardlet runs multiple agent CLIs side by side in one native Mac app, with no
-hooks, no wrappers, and no settings changes.
+Headline: Lightweight, non-intrusive, versatile workspace.
+Empty state: No projects yet. Open a folder to start your first task.
+Error: Couldn't save your request. Try again in a moment.
 ```
 
-Why changed: cut inflated marketing idioms (`seamlessly`, `bridges the gap between`, `boasts a`) and led directly with what the app does.
+Why changed: cut marketing clichés (`seamlessly`, `game-changing`, `effortlessly`, `unlock new possibilities`) and bureaucratic error phrasing (`An unexpected error has occurred`, `Please kindly try again`) so each line tells the user what happened or what to click next.
 
-### 2. Technical blog paragraph (modern LLM cadence to practitioner voice)
+### 2. Social post (`--genre sns` · LinkedIn, X, Threads)
 
 Before:
 
 ```text
-At its core, it is worth noting that a high cache hit rate plays a crucial role
-in keeping token budgets under control. Yet across 8 days of sessions, the data
-quietly became more surprising: 98% of all tokens were cache reads, while cache
-reads accounted for only 52% of total cost, confirming that cache misses
-dominate the bill. Ultimately, the real driver is the higher write price paid
-whenever the cache breaks.
+Let's be honest. 🚀
+The real blocker for team productivity isn't workload. It's unnecessary recurring meetings.
+
+At its core, replacing 4 weekly meetings with async docs saved 3 hours per person every week, confirming that clear rules play a crucial role in faster decisions:
+✨ Cancel meetings with no written agenda
+✨ Record decisions in a 5-line doc
+✨ Keep questions inside the doc thread
+
+Work smarter, not harder. What do you think? Drop your thoughts in the comments! 👇
 ```
 
 What the checker flags:
 
 ```text
-$ humanize-check scan --lang en draft-blog.md
-draft-blog.md:1 [en/EN-02/warn] 'At its core' -> Staged throat-clearing, discourse marker, or boilerplate wrap-up.
-draft-blog.md:1 [en/EN-02/warn] 'worth noting that' -> Staged throat-clearing, discourse marker, or boilerplate wrap-up.
-draft-blog.md:1 [en/EN-04/warn] 'plays a crucial role in' -> Copula avoidance or significance inflation; state the mechanism directly.
-draft-blog.md:3 [en/EN-05/warn] 'quietly became' -> Dramatic staging verb or AI marketing idiom.
-draft-blog.md:4 [en/EN-03/info] ', confirming that' -> Participial tail; consider splitting into a direct sentence.
+$ humanize-check scan --lang en --genre sns sns-draft.md
+sns-draft.md:1 [en/GENRE-SNS-02/warn] "Let's be honest." -> Theatrical SNS opener; open directly with the concrete event, result, or observation.
+sns-draft.md:4 [en/EN-02/warn] 'At its core' -> Staged throat-clearing, discourse marker, or boilerplate wrap-up.
+sns-draft.md:4 [en/EN-03/info] ', confirming that' -> Participial tail; consider splitting into a direct sentence.
+sns-draft.md:4 [en/EN-04/warn] 'play a crucial role in' -> Copula avoidance or significance inflation; state the mechanism directly.
+sns-draft.md:9 [en/GENRE-SNS-01/warn] 'Drop your thoughts in the comments' -> Copy-paste CTA cliché; keep engagement by replacing it with a specific question tied to the post.
 Summary: 4 warn, 1 info across 1 file(s).
 ```
 
-After rewriting with `rules/en.md` (same 3-sentence arc, same numbers):
+After rewriting with `rules/en.md` + `genres/sns.md`:
 
 ```text
-You might expect a high cache hit rate to keep token costs low, yet 8 days of
-session logs told a different story. Cache reads made up 98% of all tokens, but
-only 52% of total cost. Even with a high hit rate, each cache miss triggers a
-much more expensive cache write.
+Replacing 4 weekly meetings with short async docs freed 3 hours per person every week.
+
+We kept three simple rules: no written agenda means no meeting, decisions go in a 5-line doc, and follow-up questions stay in the thread.
+
+Cutting those meetings sped up decisions right away. Which recurring meeting did your team drop first?
 ```
 
-Why changed: removed staged discourse markers (`At its core`, `worth noting that`, `Ultimately`), dramatic framing (`quietly became`), and the `, confirming that` tail without summarizing away the reasoning or changing any measurement.
+Why changed: cut the theatrical opener (`Let's be honest. 🚀`), emoji-bullet wall, and slogan (`Work smarter, not harder`), and replaced the copy-paste CTA (`Drop your thoughts in the comments!`) with a specific question tied to the post instead of removing reader engagement.
 
 Post-edit verification:
 
 ```text
-$ humanize-check scan --lang en --strict final-blog.md
+$ humanize-check scan --lang en --genre sns --strict sns-final.md
 PASS: 0 findings across 1 file(s).
 
-$ humanize-check fidelity draft-blog.md final-blog.md
+$ humanize-check fidelity sns-draft.md sns-final.md
 PASS: fidelity invariants preserved.
 ```
 
-Native before/after examples for the other 8 languages live in each localized README above.
+### 3. Proposal / slide deck (`--genre deck`)
+
+Before:
+
+```text
+Title: Nighttime Multilingual Support Gap: Expected Impact of 24/7 AI First-Line Coverage
+Body: Under a 09:00-18:00 schedule, 51% of overseas inquiries wait until the next morning. This proposal seamlessly automates the 41% routine share covering booking lookups and policy checks.
+Footnote: Note: Figures reflect a 4-month sample and are not guaranteed production numbers. The 2-week integration timeline is subject to change depending on data readiness.
+```
+
+After:
+
+```text
+Title: 51% of overseas inquiries arrive after hours. AI resolves the 41% routine share right away.
+Body: Under a 09:00-18:00 schedule, overnight inquiries sit unanswered until morning. AI handles routine booking lookups and policy checks around the clock.
+Footnote: 4-month inquiry sample · 2-week standard integration.
+```
+
+Why changed: turned the colon-subtitle into a scannable conclusion, cut `seamlessly`, and compressed defensive safety disclaimers (`not guaranteed production numbers`, `subject to change depending on`) into one factual footnote line.
+
+Native examples across all 3 genres for the other 8 languages live in each localized README above.
+
+## Supported genres (`--genre`)
+
+| Genre | Guide | Purpose preserved | What gets stripped |
+| --- | --- | --- | --- |
+| `ui` | [genres/ui.md](genres/ui.md) | Short labels, clear next action | Literal UI calques, over-polite error prose, cheerleader empty states |
+| `sns` | [genres/sns.md](genres/sns.md) | Conversational tone, contextual reply questions | Theatrical openers, emoji-bullet walls, fake contrasts, copy-paste CTAs |
+| `deck` | [genres/deck.md](genres/deck.md) | Scannable claims, factual scope notes | Colon-subtitle titles, apologetic disclaimers, padded B2B buzzwords |
+| `blog` | [genres/blog.md](genres/blog.md) | Author voice, full argument and measurements | Textbook preambles, inanimate subjects, forced wrap-up paragraphs |
+| `email` | [genres/email.md](genres/email.md) | Polite tone, explicit ask and deadline | Stock openers (`I hope this email finds you well`), servile closers |
+| `report` | [genres/report.md](genres/report.md) | Conclusion first (BLUF), owners and dates | Vague evaluative filler (`overall positive progress`), passive dodging |
+| `docs` | [genres/docs.md](genres/docs.md) | Exact commands, defaults, and constraints | Marketing adjectives (`powerful and intuitive`), motivational intros |
 
 ## What is inside
 
-- **`SKILL.md`**: Shared editing invariants (no invented numbers, preserved code fences, Markdown front matter, URLs, footnotes, and JSON keys) plus per-language routing.
-- **`rules/patterns.json`**: Single source of truth for **59 cross-engine regex rules** (3 common + 56 language-specific patterns across all 9 locales), shared identically by both Python and Rust.
-- **`rules/<lang>.md`**: Original prose and stylistic guides for each of the 9 languages covering high-frequency AI clichés, English calques, regional terminology (`zh-Hant` Taiwan vs. `zh-Hans`, `pt-BR` vs. European Portuguese), and structural habits with before/after examples.
+- **`SKILL.md`**: Shared editing invariants plus 9-language × 7-genre routing.
+- **`rules/patterns.json`**: Single source of truth for **66 cross-engine regex rules** (10 common including 7 genre-scoped rules + 56 language-specific patterns across all 9 locales), shared identically by Python and Rust.
+- **`rules/<lang>.md`** & **`genres/<genre>.md`**: Original prose guides for each language and each document genre.
 - **`scripts/check_humanize.py`**: Standard-library Python 3 CLI (zero external dependencies) for instant local use.
-- **`cli/` (`humanize-check`)**: Fast standalone Rust CLI (`regex`, `serde`, `serde_json` only) that embeds `rules/patterns.json` at compile time and maintains output parity with the Python checker (verified in CI).
-- **`install.sh`**: Installs the skill into `~/.agents/skills/humanize-multilingual` and symlinks it into detected agent skill directories (`--uninstall` removes everything cleanly).
+- **`cli/` (`humanize-check`)**: Fast standalone Rust CLI (`regex`, `serde`, `serde_json` only) that embeds `rules/patterns.json` at compile time and maintains output parity with Python (verified in CI).
+- **`install.sh`**: Installs the skill (`SKILL.md`, `rules/`, `genres/`, `scripts/`) into `~/.agents/skills/humanize-multilingual` and symlinks it into detected agent skill directories (`--uninstall` removes everything cleanly).
 
 ## Quick start
 
@@ -106,14 +141,12 @@ cd humanize-multilingual
 ./install.sh
 ```
 
-Then ask your coding agent to humanize a file or locale folder using the `humanize-multilingual` skill, or invoke the Python checker directly:
+Run the Python checker directly or ask your coding agent to use `humanize-multilingual`:
 
 ```bash
-# Scan a file or directory (auto-detects language from path or script)
-python3 scripts/check_humanize.py scan path/to/posts/
-
-# Scan a specific locale with JSON output
-python3 scripts/check_humanize.py scan --lang ko --json i18n/ko.json
+# Scan a file or directory with language and genre filtering
+python3 scripts/check_humanize.py scan --lang ko --genre sns post.md
+python3 scripts/check_humanize.py scan --lang auto --genre ui i18n/
 
 # Verify that an edit kept every invariant intact
 python3 scripts/check_humanize.py fidelity original.md rewritten.md
@@ -121,21 +154,19 @@ python3 scripts/check_humanize.py fidelity original.md rewritten.md
 
 ### 2. Optional: install the standalone Rust CLI (`humanize-check`)
 
-If you want a single native binary for CI pipelines, pre-commit hooks, or large multi-locale repositories:
-
 ```bash
 cargo install --path cli
 ```
 
-The CLI uses the exact same flags and JSON output schema as the Python script, and embeds `rules/patterns.json` so it runs from any directory (override with `--patterns path/to/custom.json`):
+The binary supports the exact same flags (`--lang`, `--genre`, `--json`, `--strict`, `--patterns`):
 
 ```bash
-humanize-check scan path/to/posts/
-humanize-check scan --lang ja --strict docs/ja/
+humanize-check scan --lang ja --genre deck slides.md
+humanize-check scan --lang auto --genre docs docs/
 humanize-check fidelity original.md rewritten.md
 ```
 
-## Supported languages
+## Supported languages (`--lang`)
 
 | Language | Code | Localized README | Rule guide | Rules (`patterns.json`) | Key focus |
 | --- | --- | --- | --- | --- | --- |
@@ -157,10 +188,10 @@ cargo build --manifest-path cli/Cargo.toml
 python3 -m unittest discover -s tests -v
 ```
 
-`tests/test_checker.py` runs both the Python unit suite and Python-vs-Rust parity checks whenever `cli/target/debug/humanize-check` is built.
+`tests/test_checker.py` runs both the Python unit suite and Python-vs-Rust parity checks (including all `--genre` filters) whenever `cli/target/debug/humanize-check` is built.
 
 ## Credits and License
 
-All rule files, scripts, Rust code, and tests in this repository were written from scratch. See [CREDITS.md](CREDITS.md) for the open-source single-language projects and native-community style discussions that informed this pack.
+All rule files, genre guides, scripts, Rust code, and tests in this repository were written from scratch. See [CREDITS.md](CREDITS.md) for the open-source single-language projects and native-community style discussions that informed this pack.
 
 Released under the [MIT License](LICENSE).
