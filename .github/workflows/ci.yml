@@ -20,7 +20,11 @@ jobs:
           cargo build --manifest-path cli/Cargo.toml
       - name: Run Python unit and Rust-parity tests
         run: python3 -m unittest discover -s tests -v
-      - name: Self-scan documentation
+      - name: Self-scan all 9 READMEs and SKILL.md
         run: |
           python3 scripts/check_humanize.py scan --lang en README.md SKILL.md
           cli/target/debug/humanize-check scan --lang en README.md SKILL.md
+          for loc in ko ja zh-Hans zh-Hant es de fr pt-BR; do
+            python3 scripts/check_humanize.py scan --lang "$loc" "docs/i18n/README.${loc}.md"
+            cli/target/debug/humanize-check scan --lang "$loc" "docs/i18n/README.${loc}.md"
+          done

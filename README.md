@@ -1,10 +1,63 @@
 # humanize-multilingual
 
+**English** | [한국어](docs/i18n/README.ko.md) | [日本語](docs/i18n/README.ja.md) | [简体中文](docs/i18n/README.zh-Hans.md) | [繁體中文](docs/i18n/README.zh-Hant.md) | [Español](docs/i18n/README.es.md) | [Deutsch](docs/i18n/README.de.md) | [Français](docs/i18n/README.fr.md) | [Português (BR)](docs/i18n/README.pt-BR.md)
+
 An agent skill pack with dual **Python (zero-dependency)** and **Rust (single-binary)** checkers for removing AI writing tells and English-to-target translationese across **9 languages**:
 
 `en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
 
 Works with **Claude Code**, **Codex**, **Antigravity CLI**, and **Cursor**. Built while editing the 9-language product site and 117 localized blog posts for [Yardlet](https://github.com/zzunkie/yardlet), and refined with native-community AI-tell research across each language.
+
+## How it works
+
+This tool does not blindly find-and-replace words or block writing outright. It runs a three-step review loop:
+
+1. **Pre-scan (`scan`):** The Python or Rust checker reads the file (automatically skipping fenced code blocks and inline code) and flags `warn` (high-confidence AI clichés, English calques, regional leaks) and `info` (context-dependent style cues) with exact line numbers. The checker never mutates files.
+2. **Agent rewrite:** Your coding agent reads the matching `rules/<lang>.md` guide alongside the scan report and rewrites the prose so it reads like a native developer wrote it directly.
+3. **Post-scan and fidelity check (`scan` + `fidelity`):** Re-running `scan` verifies remaining warnings, and `fidelity <original> <rewritten>` checks that numbers, URLs, footnotes, code blocks, YAML `slug`/`date`, JSON keys, and `{n}` placeholders stayed intact. Both commands exit `1` on violations, so you can also wire them into CI or pre-commit hooks as a quality gate.
+
+## Examples
+
+### Before / After (English technical blog)
+
+Before:
+
+```text
+At its core, this architecture serves as a cornerstone of modern agent tooling.
+In practice, it seamlessly reduces context bloat, confirming that sandboxed
+execution plays a crucial role in developer productivity.
+```
+
+What the checker flags:
+
+```text
+$ humanize-check scan --lang en draft.md
+draft.md:1 [en/EN-02/warn] 'At its core' -> Staged throat-clearing, discourse marker, or boilerplate wrap-up.
+draft.md:1 [en/EN-04/warn] 'serves as a cornerstone' -> Copula avoidance or significance inflation; state the mechanism directly.
+draft.md:2 [en/EN-01/warn] 'seamlessly' -> Inflated AI cliché word.
+draft.md:2 [en/EN-03/info] ', confirming that' -> Participial tail; consider splitting into a direct sentence.
+draft.md:3 [en/EN-04/warn] 'plays a crucial role in' -> Copula avoidance or significance inflation; state the mechanism directly.
+Summary: 4 warn, 1 info across 1 file(s).
+```
+
+After rewriting with `rules/en.md`:
+
+```text
+Running chained tool calls inside the sandbox keeps raw results out of context.
+Across 3,548 runs, mean result size dropped from 12,028 B to 2,278 B.
+```
+
+Post-edit verification:
+
+```text
+$ humanize-check scan --lang en final.md
+PASS: 0 findings across 1 file(s).
+
+$ humanize-check fidelity original.md final.md
+PASS: fidelity invariants preserved.
+```
+
+Native before/after examples for the other 8 languages live in each localized README above.
 
 ## What is inside
 
@@ -56,25 +109,17 @@ humanize-check fidelity original.md rewritten.md
 
 ## Supported languages
 
-| Language | Code | Rule guide | Automated rules (`patterns.json`) | Key focus |
-| --- | --- | --- | --- | --- |
-| English | `en` | `rules/en.md` | 7 | Inflated verbs, copula avoidance, 2025–2026 discourse markers, vague authority, participial tails |
-| Korean | `ko` | `rules/ko.md` | 9 | `~에 있어서` calques, inanimate subjects, double passives, textbook openers, contrast formulas |
-| Japanese | `ja` | `rules/ja.md` | 7 | Hedging endings (`ではないでしょうか`), `静かに無視` calques, `〜することができます`, overused `あなた` |
-| Simplified Chinese | `zh-Hans` | `rules/zh-Hans.md` | 6 | `不是……而是……`, faux-candid openers, buzzwords (`底层逻辑`/`抓手`), `进行+verb`, `在当地` |
-| Traditional Chinese (Taiwan) | `zh-Hant` | `rules/zh-Hant.md` | 4 | AI fillers plus 29 PRC-to-Taiwan engineering term guards (`代碼`→`程式碼`, `緩存`→`快取`, etc.) |
-| Spanish | `es` | `rules/es.md` | 6 | English calques (`CLIs`, `sumérgete`, `desbloquear potencial`), false dichotomies, trailing gerunds |
-| German | `de` | `rules/de.md` | 5 | `nahtlos`/`Wandteppich`/`facettenreich`, macro openers, heavy nominalization |
-| French | `fr` | `rules/fr.md` | 6 | `faire du sens`, `adresser un problème`, `pierre angulaire`, dissertation padding, binary contrasts |
-| Brazilian Portuguese | `pt-BR` | `rules/pt-BR.md` | 6 | `divisor de águas`/`mergulhar`, PT-PT leaks (`ficheiro`/`utilizador`/`ecrã`), trailing gerunds |
-
-## 한국어 요약
-
-9개 언어(`en`, `ko`, `ja`, `zh-Hans`, `zh-Hant`, `es`, `de`, `fr`, `pt-BR`)로 된 제품 홈페이지(`i18n/*.json`), 기술 블로그, 문서를 윤문할 때 언어별 AI 상투어와 영어 직역투를 걷어내는 스킬 팩과 검사기입니다.
-
-- 59개 공통·언어별 규칙을 `rules/patterns.json` 한 곳에 두고, **Python(표준 라이브러리, 기본)**과 **Rust 단일 바이너리(`cli/humanize-check`, 선택 설치)**가 똑같은 규칙과 출력 형식을 공유합니다.
-- 숫자·URL·각주·코드 블록·YAML `slug`/`date`·JSON 키·플레이스홀더 보존 여부를 `fidelity` 명령으로 자동 검증합니다.
-- `./install.sh` 한 번으로 Claude Code·Codex·Antigravity·Cursor에 연결됩니다.
+| Language | Code | Localized README | Rule guide | Rules (`patterns.json`) | Key focus |
+| --- | --- | --- | --- | --- | --- |
+| English | `en` | [README.md](README.md) | [rules/en.md](rules/en.md) | 7 | Inflated verbs, copula avoidance, 2025–2026 discourse markers, vague authority, participial tails |
+| Korean | `ko` | [한국어](docs/i18n/README.ko.md) | [rules/ko.md](rules/ko.md) | 9 | `~에 있어서` calques, inanimate subjects, double passives, textbook openers, contrast formulas |
+| Japanese | `ja` | [日本語](docs/i18n/README.ja.md) | [rules/ja.md](rules/ja.md) | 7 | Hedging endings (`ではないでしょうか`), `静かに無視` calques, `〜することができます`, overused `あなた` |
+| Simplified Chinese | `zh-Hans` | [简体中文](docs/i18n/README.zh-Hans.md) | [rules/zh-Hans.md](rules/zh-Hans.md) | 6 | `不是……而是……`, faux-candid openers, buzzwords (`底层逻辑`/`抓手`), `进行+verb`, `在当地` |
+| Traditional Chinese (Taiwan) | `zh-Hant` | [繁體中文](docs/i18n/README.zh-Hant.md) | [rules/zh-Hant.md](rules/zh-Hant.md) | 4 | AI fillers plus 29 PRC-to-Taiwan engineering term guards (`代碼`→`程式碼`, `緩存`→`快取`, etc.) |
+| Spanish | `es` | [Español](docs/i18n/README.es.md) | [rules/es.md](rules/es.md) | 6 | English calques (`CLIs`, `sumérgete`, `desbloquear potencial`), false dichotomies, trailing gerunds |
+| German | `de` | [Deutsch](docs/i18n/README.de.md) | [rules/de.md](rules/de.md) | 5 | `nahtlos`/`Wandteppich`/`facettenreich`, macro openers, heavy nominalization |
+| French | `fr` | [Français](docs/i18n/README.fr.md) | [rules/fr.md](rules/fr.md) | 6 | `faire du sens`, `adresser un problème`, `pierre angulaire`, dissertation padding, binary contrasts |
+| Brazilian Portuguese | `pt-BR` | [Português (BR)](docs/i18n/README.pt-BR.md) | [rules/pt-BR.md](rules/pt-BR.md) | 6 | `divisor de águas`/`mergulhar`, PT-PT leaks (`ficheiro`/`utilizador`/`ecrã`), trailing gerunds |
 
 ## Testing
 
