@@ -18,60 +18,64 @@
 
 ## 改写示例
 
-### 1. 产品文案 / UI 文案（简体中文）
+以下示例均在不改动事实、范围与数字的前提下（`fidelity` PASS），仅去除 AI 写作腔与英文直译翻译腔。
+
+### 1. 产品文案 / UI 文案（去除营销套话与英文直译）
 
 修改前：
 
 ```text
-值得注意的是，这款轻量客户端能够无缝赋能开发者，在当地同时进行多代理运行。
+值得注意的是，这款轻量原生 Mac 应用能够无缝赋能开发者，无需钩子或包装层，也不改动原有配置，即可在当地对多个代理 CLI 进行并行运行。
 ```
 
 修改后：
 
 ```text
-这款轻量客户端直接在本地并行跑多个代理 CLI，不套包装层，也不改动原有配置。
+这款轻量原生 Mac 应用可在本地并行运行多个代理 CLI。
+它不加钩子或包装层，也不会改动原有配置。
 ```
 
-### 2. 技术博客段落（简体中文）
+改动原因：删去套话与空泛营销词（`值得注意的是`、`无缝`、`赋能`），修正英文直译（`在当地`→`本地`）和名词化结构（`进行并行运行`），把长句拆成两句直陈。
 
-修改前 (`draft.md`)：
+### 2. 技术博客段落（将 LLM 腔改写为一线工程师口吻）
+
+修改前 (`draft-blog.md`)：
 
 ```text
-说白了，沙箱执行不是简单的性能优化，而是击穿上下文瓶颈的底层逻辑。
-我们在当地对 3,548 次调用进行了测量，平均返回体积从 12,028 B 降到 2,278 B，这一点至关重要。
-总而言之，这套方案的成效显而易见。
+说白了，很多人以为只要缓存命中率够高，Token 成本就自然会降下来，但我们对 8 天的会话日志进行了分析后，看到了截然不同的真相。
+值得一提的是，全部 Token 中有 98% 来自缓存读取，却只占总费用的 52%。
+真正推高账单的不是命中率本身，而是缓存一旦失效后高得多的写入单价。
 ```
 
 检查器输出：
 
 ```text
-$ humanize-check scan --lang zh-Hans draft.md
-draft.md:1 [zh-Hans/ZH-04/warn] '不是简单的性能优化，而是' -> 高频 AI 伪对立句式（不是……而是……）；若无真实误区需反驳，请直接陈述。
-draft.md:1 [zh-Hans/ZH-05/warn] '击穿上下文瓶颈' -> 空洞大厂黑话或夸张物理隐喻；替换为具体指标或实现。
-draft.md:1 [zh-Hans/ZH-05/warn] '底层逻辑' -> 空洞大厂黑话或夸张物理隐喻；替换为具体指标或实现。
-draft.md:1 [zh-Hans/ZH-06/warn] '说白了，' -> 刻意营造口语感或英文冒号引导句式；直接进入事实。
-draft.md:2 [zh-Hans/ZH-01/warn] '至关重要' -> 常见中文 AI 套词或空泛修饰。
-draft.md:2 [zh-Hans/ZH-02/warn] '在当地' -> 疑似将 local 误译为「在当地」（技术语境通常为「本地」）。
-draft.md:2 [zh-Hans/ZH-03/info] '进行了测量' -> 「进行 + 动词」名词化表达；可改为直接动词。
-draft.md:3 [zh-Hans/ZH-01/warn] '总而言之' -> 常见中文 AI 套词或空泛修饰。
-draft.md:3 [zh-Hans/ZH-01/warn] '显而易见' -> 常见中文 AI 套词或空泛修饰。
-Summary: 8 warn, 1 info across 1 file(s).
+$ humanize-check scan --lang zh-Hans draft-blog.md
+draft-blog.md:1 [zh-Hans/ZH-01/warn] '截然不同的真相' -> 常见中文 AI 套词或空泛修饰。
+draft-blog.md:1 [zh-Hans/ZH-03/info] '进行了分析' -> 「进行 + 动词」名词化表达；可改为直接动词。
+draft-blog.md:1 [zh-Hans/ZH-06/warn] '说白了，' -> 刻意营造口语感或英文冒号引导句式；直接进入事实。
+draft-blog.md:2 [zh-Hans/ZH-01/warn] '值得一提的是' -> 常见中文 AI 套词或空泛修饰。
+draft-blog.md:3 [zh-Hans/ZH-04/warn] '不是命中率本身，而是' -> 高频 AI 伪对立句式（不是……而是……）；若无真实误区需反驳，请直接陈述。
+Summary: 4 warn, 1 info across 1 file(s).
 ```
 
-按照 [`rules/zh-Hans.md`](../../rules/zh-Hans.md) 改写后 (`final.md`)：
+按照 [`rules/zh-Hans.md`](../../rules/zh-Hans.md) 改写后 (`final-blog.md`，保持三句结构与原数据)：
 
 ```text
-把串联的工具调用留在沙箱里执行，原始返回内容就不会写进上下文。
-我们在本地实测了 3,548 次调用，平均返回体积从 12,028 B 降到了 2,278 B。
+很多人以为缓存命中率高，Token 成本就会跟着降下来，但统计完 8 天的会话日志后发现并非如此。
+全部 Token 中有 98% 来自缓存读取，但它们只占总费用的 52%。
+即便命中率很高，只要缓存失效，重新写入的单价依然贵得多。
 ```
+
+改动原因：去掉假口语开场（`说白了，`）、空泛套词（`值得一提的是`、`截然不同的真相`）、名词化动词（`进行了分析`）和伪对立句式（`不是……而是……`），完整保留 `8`、`98%`、`52%` 三项数据与推理链条。
 
 改写后校验：
 
 ```text
-$ humanize-check scan --lang zh-Hans --strict final.md
+$ humanize-check scan --lang zh-Hans --strict final-blog.md
 PASS: 0 findings across 1 file(s).
 
-$ humanize-check fidelity draft.md final.md
+$ humanize-check fidelity draft-blog.md final-blog.md
 PASS: fidelity invariants preserved.
 ```
 

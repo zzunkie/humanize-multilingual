@@ -18,13 +18,14 @@ Esta herramienta no hace buscar y reemplazar a ciegas ni bloquea la escritura po
 
 ## Ejemplos en español
 
+Cada ejemplo siguiente conserva exactamente los mismos hechos, el mismo alcance y las mismas cifras (`fidelity` PASS) mientras elimina muletillas de IA y calcos del inglés.
+
 ### 1. Texto de producto e interfaz (`ui-copy.md`)
 
 Antes:
 
 ```text
-Cabe destacar que esta solución integral conecta tus CLIs sin fisuras, permitiendo desbloquear todo su potencial en cada repositorio.
-No se trata solo de abrir terminales, sino también de coordinar varias APIs locales desde una sola vista.
+Cabe destacar que esta solución integral ejecuta múltiples CLIs de agentes en paralelo sin fisuras en una sola ventana de Mac, sin hooks, wrappers ni cambios en tu configuración.
 ```
 
 Qué marca el analizador:
@@ -35,48 +36,48 @@ ui-copy.md:1 [es/ES-01/warn] 'Cabe destacar' -> Muletilla o adjetivo inflado de 
 ui-copy.md:1 [es/ES-01/warn] 'solución integral' -> Muletilla o adjetivo inflado de IA.
 ui-copy.md:1 [es/ES-01/warn] 'sin fisuras' -> Muletilla o adjetivo inflado de IA.
 ui-copy.md:1 [es/ES-02/warn] 'CLIs' -> Plural anglicado en sigla; en español usar el artículo plural (las CLI, las API).
-ui-copy.md:1 [es/ES-03/info] ', permitiendo' -> Gerundio de posterioridad; conviene dividir la oración.
-ui-copy.md:1 [es/ES-04/warn] 'desbloquear todo su potencial' -> Calco del inglés o frase cliché de IA.
-ui-copy.md:2 [es/ES-02/warn] 'APIs' -> Plural anglicado en sigla; en español usar el artículo plural (las CLI, las API).
-ui-copy.md:2 [es/ES-05/warn] 'No se trata solo de abrir terminales, sino también de' -> Falsa dicotomía retórica ('no es X, sino Y'); describir directamente.
-Summary: 7 warn, 1 info across 1 file(s).
+Summary: 4 warn, 0 info across 1 file(s).
 ```
 
 Después de reescribir con [`rules/es.md`](../../rules/es.md):
 
 ```text
-Abre varias CLI de agentes en paralelo desde una sola ventana, sin wrappers ni cambios en tu configuración.
-Cada sesión conserva su historial, sus credenciales y sus llamadas a las API locales por separado.
+Ejecuta varias CLI de agentes en paralelo en una sola ventana de Mac, sin hooks, wrappers ni cambios en tu configuración.
 ```
+
+Por qué cambió: se eliminaron las muletillas (`Cabe destacar`, `solución integral`, `sin fisuras`) y el plural anglicado (`CLIs` → `las CLI` / `varias CLI`) para abrir con un verbo directo que conserva el mismo alcance.
 
 ### 2. Párrafo de blog técnico (`blog-post.md`)
 
 Antes:
 
 ```text
-En el panorama tecnológico actual, ejecutar llamadas a herramientas dentro del sandbox desempeña un papel crucial para reducir el tamaño del contexto.
-Es importante señalar que filtrar las respuestas antes de enviarlas al modelo optimiza el consumo, confirmando que menos ruido mejora la latencia.
-En resumen, el promedio bajó de 12 028 B a 2 278 B en 3 548 ejecuciones.
+Es importante señalar que una alta tasa de aciertos en caché juega un papel crucial para contener el gasto en tokens.
+Sin embargo, en 8 días de sesiones se ve que no se trata solo de acumular lecturas, sino de lo que cuesta cada fallo: el 98% de los tokens fueron lecturas de caché, pero solo supusieron el 52% del costo total.
+Cada fallo obliga a escribir de nuevo en caché, y esas escrituras salen mucho más caras que leer.
+En resumen, el costo de las escrituras tras cada fallo termina dominando la factura.
 ```
 
 Qué marca el analizador:
 
 ```text
 $ humanize-check scan --lang es blog-post.md
-blog-post.md:1 [es/ES-04/warn] 'En el panorama tecnológico' -> Calco del inglés o frase cliché de IA.
-blog-post.md:1 [es/ES-04/warn] 'desempeña un papel crucial' -> Calco del inglés o frase cliché de IA.
-blog-post.md:2 [es/ES-01/warn] 'Es importante señalar que' -> Muletilla o adjetivo inflado de IA.
-blog-post.md:2 [es/ES-03/info] ', confirmando' -> Gerundio de posterioridad; conviene dividir la oración.
-blog-post.md:3 [es/ES-06/info] 'En resumen,' -> Cierre escolar repetitivo; terminar en el último hecho concreto.
-Summary: 3 warn, 2 info across 1 file(s).
+blog-post.md:1 [es/ES-01/warn] 'Es importante señalar que' -> Muletilla o adjetivo inflado de IA.
+blog-post.md:1 [es/ES-04/warn] 'juega un papel crucial' -> Calco del inglés o frase cliché de IA.
+blog-post.md:2 [es/ES-05/warn] 'no se trata solo de acumular lecturas, sino de' -> Falsa dicotomía retórica ('no es X, sino Y'); describir directamente.
+blog-post.md:4 [es/ES-06/info] 'En resumen,' -> Cierre escolar repetitivo; terminar en el último hecho concreto.
+Summary: 3 warn, 1 info across 1 file(s).
 ```
 
-Después de reescribir con [`rules/es.md`](../../rules/es.md):
+Después de reescribir con [`rules/es.md`](../../rules/es.md) (mismo arco en tres oraciones, mismas cifras):
 
 ```text
-Ejecutar cadenas de llamadas dentro del sandbox deja fuera del contexto los resultados intermedios sin procesar.
-Al filtrar la salida antes de devolverla al modelo, el tamaño medio de respuesta bajó de 12 028 B a 2 278 B en 3 548 ejecuciones.
+Con una tasa alta de aciertos en caché cabría esperar un gasto bajo en tokens, pero 8 días de sesiones mostraron otra cosa.
+Las lecturas de caché representaron el 98% de los tokens, pero solo el 52% del costo total.
+Cada fallo exige una escritura en caché mucho más cara que leer, y ese costo termina dominando la factura.
 ```
+
+Por qué cambió: se quitaron la apertura de manual (`Es importante señalar que`, `juega un papel crucial`), la falsa dicotomía (`no se trata solo de ... sino de`) y el cierre escolar (`En resumen,`), manteniendo las tres oraciones, el razonamiento y las cifras exactas (`8`, `98%`, `52%`).
 
 Verificación posterior:
 

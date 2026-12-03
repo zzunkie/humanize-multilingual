@@ -18,12 +18,14 @@ A ferramenta não sai substituindo palavras no escuro nem trava a escrita por pa
 
 ## Exemplos em português do Brasil
 
+Cada exemplo abaixo preserva exatamente os mesmos fatos, o mesmo escopo e os mesmos números (`fidelity` PASS) enquanto remove clichês de IA, calques do inglês e termos de português europeu.
+
 ### 1. Texto de produto e interface (`copia-ui.md`)
 
 Antes:
 
 ```text
-Vale ressaltar que esta solução abrangente permite ao utilizador aceder a múltiplos ficheiros no mesmo ecrã sem esforço, garantindo uma experiência fluida sem invólucro extra.
+Vale ressaltar que o app oferece uma experiência fluida para que o utilizador possa aceder aos ficheiros do projeto e rodar vários CLIs no mesmo ecrã, sem hooks nem mudanças na configuração.
 ```
 
 O que o verificador aponta:
@@ -31,55 +33,53 @@ O que o verificador aponta:
 ```text
 $ humanize-check scan --lang pt-BR copia-ui.md
 copia-ui.md:1 [pt-BR/PT-01/warn] 'Vale ressaltar' -> Expressão batida de IA em português.
-copia-ui.md:1 [pt-BR/PT-01/warn] 'solução abrangente' -> Expressão batida de IA em português.
-copia-ui.md:1 [pt-BR/PT-01/warn] 'sem esforço' -> Expressão batida de IA em português.
 copia-ui.md:1 [pt-BR/PT-01/warn] 'experiência fluida' -> Expressão batida de IA em português.
-copia-ui.md:1 [pt-BR/PT-02/warn] 'invólucro' -> Calque literal do inglês; prefira wrapper, transcrição ou resolver o problema.
-copia-ui.md:1 [pt-BR/PT-03/info] ', garantindo uma' -> Gerundismo raso no fim da frase; considere dividir a frase.
 copia-ui.md:1 [pt-BR/PT-05/warn] 'utilizador' -> Vazamento de português europeu (PT-PT); em PT-BR use arquivo, usuário, tela, celular, acessar.
 copia-ui.md:1 [pt-BR/PT-05/warn] 'aceder' -> Vazamento de português europeu (PT-PT); em PT-BR use arquivo, usuário, tela, celular, acessar.
 copia-ui.md:1 [pt-BR/PT-05/warn] 'ficheiros' -> Vazamento de português europeu (PT-PT); em PT-BR use arquivo, usuário, tela, celular, acessar.
 copia-ui.md:1 [pt-BR/PT-05/warn] 'ecrã' -> Vazamento de português europeu (PT-PT); em PT-BR use arquivo, usuário, tela, celular, acessar.
-Summary: 9 warn, 1 info across 1 file(s).
+Summary: 6 warn, 0 info across 1 file(s).
 ```
 
 Depois de reescrever com [`rules/pt-BR.md`](../../rules/pt-BR.md):
 
 ```text
-Abra vários CLIs lado a lado na mesma tela e acesse os arquivos do projeto direto da sessão. Cada agente mantém sua própria conta, histórico e configuração, sem wrapper extra.
+O app deixa o usuário acessar os arquivos do projeto e rodar vários CLIs na mesma tela, sem hooks nem mudanças na configuração.
 ```
+
+Por que mudou: trocamos os termos de português europeu (`utilizador` → `usuário`, `aceder` → `acessar`, `ficheiros` → `arquivos`, `ecrã` → `tela`) e cortamos o enchimento de IA (`Vale ressaltar`, `experiência fluida`).
 
 ### 2. Parágrafo de blog técnico (`post-blog.md`)
 
 Antes:
 
 ```text
-No cenário tecnológico atual, executar chamadas encadeadas na sandbox é um divisor de águas para endereçar o problema do excesso de contexto.
-Não se trata apenas de velocidade, mas sim de manter o transcrito limpo, confirmando que o tamanho médio caiu de 12.028 B para 2.278 B em 3.548 execuções.
-Em conclusão, essa camada desempenha um papel crucial na rotina do time.
+No cenário atual, uma alta taxa de acertos no cache desempenha um papel crucial para manter o custo de tokens sob controle.
+Porém, ao olhar 8 dias de sessões, fica evidente que não se trata apenas de contar acertos, mas sim de medir o peso de cada falha: as leituras de cache somaram 98% dos tokens, mas apenas 52% do custo total.
+Sempre que ocorre um miss, o sistema precisa gravar de novo no cache, e essa escrita custa muito mais caro do que ler.
+Em conclusão, são as escritas de cache nas falhas que puxam o resto da conta.
 ```
 
 O que o verificador aponta:
 
 ```text
 $ humanize-check scan --lang pt-BR post-blog.md
-post-blog.md:1 [pt-BR/PT-02/warn] 'endereçar o problema' -> Calque literal do inglês; prefira wrapper, transcrição ou resolver o problema.
-post-blog.md:1 [pt-BR/PT-04/warn] 'No cenário tecnológico' -> Abertura clichê ou metáfora inflada de IA.
-post-blog.md:1 [pt-BR/PT-04/warn] 'divisor de águas' -> Abertura clichê ou metáfora inflada de IA.
-post-blog.md:2 [pt-BR/PT-02/warn] 'transcrito' -> Calque literal do inglês; prefira wrapper, transcrição ou resolver o problema.
-post-blog.md:2 [pt-BR/PT-03/info] ', confirmando que' -> Gerundismo raso no fim da frase; considere dividir a frase.
-post-blog.md:2 [pt-BR/PT-06/warn] 'Não se trata apenas de velocidade, mas sim de' -> Contraste artificial ou introdução/fechamento mecânico de IA.
-post-blog.md:3 [pt-BR/PT-04/warn] 'desempenha um papel crucial' -> Abertura clichê ou metáfora inflada de IA.
-post-blog.md:3 [pt-BR/PT-06/warn] 'Em conclusão' -> Contraste artificial ou introdução/fechamento mecânico de IA.
-Summary: 7 warn, 1 info across 1 file(s).
+post-blog.md:1 [pt-BR/PT-04/warn] 'No cenário atual' -> Abertura clichê ou metáfora inflada de IA.
+post-blog.md:1 [pt-BR/PT-04/warn] 'desempenha um papel crucial' -> Abertura clichê ou metáfora inflada de IA.
+post-blog.md:2 [pt-BR/PT-06/warn] 'não se trata apenas de contar acertos, mas sim de' -> Contraste artificial ou introdução/fechamento mecânico de IA.
+post-blog.md:4 [pt-BR/PT-06/warn] 'Em conclusão' -> Contraste artificial ou introdução/fechamento mecânico de IA.
+Summary: 4 warn, 0 info across 1 file(s).
 ```
 
-Depois de reescrever com [`rules/pt-BR.md`](../../rules/pt-BR.md):
+Depois de reescrever com [`rules/pt-BR.md`](../../rules/pt-BR.md) (mesma linha em três frases, mesmos números):
 
 ```text
-Rodar chamadas encadeadas dentro da sandbox mantém as saídas brutas fora do contexto do modelo e deixa a transcrição enxuta.
-Em 3.548 execuções, o tamanho médio das respostas caiu de 12.028 B para 2.278 B.
+Uma taxa alta de acertos no cache costuma sugerir gasto baixo com tokens, mas 8 dias de sessões mostraram outro quadro.
+As leituras de cache responderam por 98% dos tokens, porém só por 52% do custo total.
+Cada miss exige uma escrita de cache bem mais cara do que ler, e são essas gravações que puxam o resto da conta.
 ```
+
+Por que mudou: removemos a abertura genérica (`No cenário atual`, `desempenha um papel crucial`), o contraste artificial (`não se trata apenas de ... mas sim de`) e o fechamento mecânico (`Em conclusão`), preservando as três frases, a explicação e os números exatos (`8`, `98%`, `52%`).
 
 Verificação após a edição:
 

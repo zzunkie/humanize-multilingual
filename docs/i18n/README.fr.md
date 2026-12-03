@@ -18,12 +18,14 @@ Cet outil ne fait pas de rechercher-remplacer aveugle et ne bloque pas la rédac
 
 ## Exemples en français
 
+Chaque exemple ci-dessous conserve exactement les mêmes faits, la même portée et les mêmes chiffres (`fidelity` PASS) tout en retirant les clichés d'IA et les calques de l'anglais.
+
 ### 1. Texte produit et interface (`page-produit.md`)
 
 Avant :
 
 ```text
-Ce n'est pas seulement un lanceur de terminal, c'est aussi un outil incontournable pour adresser les problèmes de coordination entre plusieurs CLI de manière transparente, permettant ainsi de libérer tout le potentiel de chaque agent.
+Réunir ses terminaux dans une seule fenêtre Mac fait du sens pour adresser un problème courant : cet outil incontournable lance plusieurs CLI d'agents côte à côte de manière transparente, sans hook ni modification de vos réglages.
 ```
 
 Ce que le vérificateur signale :
@@ -32,47 +34,49 @@ Ce que le vérificateur signale :
 $ humanize-check scan --lang fr page-produit.md
 page-produit.md:1 [fr/FR-01/warn] 'incontournable' -> Tournure stéréotypée d'IA en français.
 page-produit.md:1 [fr/FR-01/warn] 'de manière transparente' -> Tournure stéréotypée d'IA en français.
-page-produit.md:1 [fr/FR-02/info] ', permettant ainsi de' -> Participe présent en queue de phrase ; couper en deux phrases.
-page-produit.md:1 [fr/FR-03/warn] 'adresser les problèmes' -> Anglicisme verbal ('faire sens' -> avoir du sens ; 'adresser un problème' -> traiter/corriger).
-page-produit.md:1 [fr/FR-04/warn] 'libérer tout le potentiel' -> Cliché emphatique ou calque de l'anglais.
-page-produit.md:1 [fr/FR-06/warn] "Ce n'est pas seulement un lanceur de terminal, c'est aussi" -> Binarisme rhétorique d'IA ; formuler l'idée directement.
-Summary: 5 warn, 1 info across 1 file(s).
+page-produit.md:1 [fr/FR-03/warn] 'fait du sens' -> Anglicisme verbal ('faire sens' -> avoir du sens ; 'adresser un problème' -> traiter/corriger).
+page-produit.md:1 [fr/FR-03/warn] 'adresser un problème' -> Anglicisme verbal ('faire sens' -> avoir du sens ; 'adresser un problème' -> traiter/corriger).
+Summary: 4 warn, 0 info across 1 file(s).
 ```
 
 Après réécriture avec [`rules/fr.md`](../../rules/fr.md) :
 
 ```text
-Lancez plusieurs CLI d'agents côte à côte dans une même fenêtre. Chaque session garde ses propres réglages, ses identifiants et son historique, sans hook ni surcouche.
+Réunir ses terminaux dans une seule fenêtre Mac a du sens pour corriger un problème courant : l'application lance plusieurs CLI d'agents côte à côte, sans hook ni modification de vos réglages.
 ```
+
+Pourquoi ce changement : remplacement des anglicismes verbaux (`fait du sens` → `a du sens`, `adresser un problème` → `corriger un problème`) et suppression des clichés (`incontournable`, `de manière transparente`) avec des verbes directs.
 
 ### 2. Paragraphe d'article technique (`article-blog.md`)
 
 Avant :
 
 ```text
-Dans un écosystème en constante évolution, cette architecture est une pierre angulaire qui fait du sens pour réduire la taille du contexte.
-Force est de constater que le filtrage en sandbox joue un rôle crucial, confirmant que la taille moyenne passe de 12 028 o à 2 278 o sur 3 548 exécutions.
+Il convient de noter qu'un taux élevé de succès du cache joue un rôle crucial pour maîtriser le budget en tokens.
+Pourtant, sur 8 jours de sessions, ce n'est pas seulement le volume de lectures qui compte, c'est aussi le prix de chaque échec : les lectures du cache représentaient 98% des tokens mais seulement 52% du coût total, confirmant que les défauts de cache pèsent lourd sur la facture.
+Chaque défaut déclenche une écriture dans le cache bien plus coûteuse qu'une lecture.
 ```
 
 Ce que le vérificateur signale :
 
 ```text
 $ humanize-check scan --lang fr article-blog.md
-article-blog.md:1 [fr/FR-03/warn] 'fait du sens' -> Anglicisme verbal ('faire sens' -> avoir du sens ; 'adresser un problème' -> traiter/corriger).
-article-blog.md:1 [fr/FR-04/warn] 'pierre angulaire' -> Cliché emphatique ou calque de l'anglais.
-article-blog.md:1 [fr/FR-05/warn] 'Dans un écosystème en constante évolution' -> Introduction macro ou remplissage de type dissertation.
-article-blog.md:2 [fr/FR-01/warn] 'Force est de constater' -> Tournure stéréotypée d'IA en français.
+article-blog.md:1 [fr/FR-01/warn] 'Il convient de noter' -> Tournure stéréotypée d'IA en français.
+article-blog.md:1 [fr/FR-04/warn] 'joue un rôle crucial' -> Cliché emphatique ou calque de l'anglais.
 article-blog.md:2 [fr/FR-02/info] ', confirmant que' -> Participe présent en queue de phrase ; couper en deux phrases.
-article-blog.md:2 [fr/FR-04/warn] 'joue un rôle crucial' -> Cliché emphatique ou calque de l'anglais.
-Summary: 5 warn, 1 info across 1 file(s).
+article-blog.md:2 [fr/FR-06/warn] "ce n'est pas seulement le volume de lectures qui compte, c'est aussi" -> Binarisme rhétorique d'IA ; formuler l'idée directement.
+Summary: 3 warn, 1 info across 1 file(s).
 ```
 
-Après réécriture avec [`rules/fr.md`](../../rules/fr.md) :
+Après réécriture avec [`rules/fr.md`](../../rules/fr.md) (même progression en trois phrases, mêmes chiffres) :
 
 ```text
-Exécuter les appels d'outils chaînés dans la sandbox laisse les sorties brutes hors du contexte du modèle.
-Sur 3 548 exécutions, la taille moyenne des résultats est passée de 12 028 o à 2 278 o.
+On s'attendrait à ce qu'un taux élevé de succès du cache limite le budget en tokens, mais 8 jours de sessions montrent autre chose.
+Les lectures du cache représentaient 98% des tokens, pour seulement 52% du coût total.
+Chaque défaut de cache impose une écriture bien plus coûteuse qu'une lecture, et ce sont ces écritures qui pèsent lourd sur la facture.
 ```
+
+Pourquoi ce changement : suppression des tournures de dissertation (`Il convient de noter`, `joue un rôle crucial`), du binarisme rhétorique (`ce n'est pas seulement ... c'est aussi`) et du participe en queue de phrase (`, confirmant que`), tout en gardant les trois phrases, le raisonnement et les chiffres exacts (`8`, `98%`, `52%`).
 
 Vérification après édition :
 

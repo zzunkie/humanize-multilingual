@@ -18,42 +18,70 @@ This tool does not blindly find-and-replace words or block writing outright. It 
 
 ## Examples
 
-### Before / After (English technical blog)
+Every example below preserves the exact same facts, scope, and numbers (`fidelity` PASS) while removing AI clichés and translationese.
+
+### 1. Product copy (stripping AI marketing clichés)
 
 Before:
 
 ```text
-At its core, this architecture serves as a cornerstone of modern agent tooling.
-In practice, it seamlessly reduces context bloat, confirming that sandboxed
-execution plays a crucial role in developer productivity.
+Yardlet seamlessly bridges the gap between multiple agent CLIs and boasts a
+native Mac app that runs them side by side without hooks, wrappers, or settings
+changes.
+```
+
+After:
+
+```text
+Yardlet runs multiple agent CLIs side by side in one native Mac app, with no
+hooks, no wrappers, and no settings changes.
+```
+
+Why changed: cut inflated marketing idioms (`seamlessly`, `bridges the gap between`, `boasts a`) and led directly with what the app does.
+
+### 2. Technical blog paragraph (modern LLM cadence to practitioner voice)
+
+Before:
+
+```text
+At its core, it is worth noting that a high cache hit rate plays a crucial role
+in keeping token budgets under control. Yet across 8 days of sessions, the data
+quietly became more surprising: 98% of all tokens were cache reads, while cache
+reads accounted for only 52% of total cost, confirming that cache misses
+dominate the bill. Ultimately, the real driver is the higher write price paid
+whenever the cache breaks.
 ```
 
 What the checker flags:
 
 ```text
-$ humanize-check scan --lang en draft.md
-draft.md:1 [en/EN-02/warn] 'At its core' -> Staged throat-clearing, discourse marker, or boilerplate wrap-up.
-draft.md:1 [en/EN-04/warn] 'serves as a cornerstone' -> Copula avoidance or significance inflation; state the mechanism directly.
-draft.md:2 [en/EN-01/warn] 'seamlessly' -> Inflated AI cliché word.
-draft.md:2 [en/EN-03/info] ', confirming that' -> Participial tail; consider splitting into a direct sentence.
-draft.md:3 [en/EN-04/warn] 'plays a crucial role in' -> Copula avoidance or significance inflation; state the mechanism directly.
+$ humanize-check scan --lang en draft-blog.md
+draft-blog.md:1 [en/EN-02/warn] 'At its core' -> Staged throat-clearing, discourse marker, or boilerplate wrap-up.
+draft-blog.md:1 [en/EN-02/warn] 'worth noting that' -> Staged throat-clearing, discourse marker, or boilerplate wrap-up.
+draft-blog.md:1 [en/EN-04/warn] 'plays a crucial role in' -> Copula avoidance or significance inflation; state the mechanism directly.
+draft-blog.md:3 [en/EN-05/warn] 'quietly became' -> Dramatic staging verb or AI marketing idiom.
+draft-blog.md:4 [en/EN-03/info] ', confirming that' -> Participial tail; consider splitting into a direct sentence.
 Summary: 4 warn, 1 info across 1 file(s).
 ```
 
-After rewriting with `rules/en.md`:
+After rewriting with `rules/en.md` (same 3-sentence arc, same numbers):
 
 ```text
-Running chained tool calls inside the sandbox keeps raw results out of context.
-Across 3,548 runs, mean result size dropped from 12,028 B to 2,278 B.
+You might expect a high cache hit rate to keep token costs low, yet 8 days of
+session logs told a different story. Cache reads made up 98% of all tokens, but
+only 52% of total cost. Even with a high hit rate, each cache miss triggers a
+much more expensive cache write.
 ```
+
+Why changed: removed staged discourse markers (`At its core`, `worth noting that`, `Ultimately`), dramatic framing (`quietly became`), and the `, confirming that` tail without summarizing away the reasoning or changing any measurement.
 
 Post-edit verification:
 
 ```text
-$ humanize-check scan --lang en final.md
+$ humanize-check scan --lang en --strict final-blog.md
 PASS: 0 findings across 1 file(s).
 
-$ humanize-check fidelity original.md final.md
+$ humanize-check fidelity draft-blog.md final-blog.md
 PASS: fidelity invariants preserved.
 ```
 

@@ -18,12 +18,14 @@ Das Werkzeug ersetzt keine Wörter blind und blockiert auch keine Texte pauschal
 
 ## Beispiele auf Deutsch
 
+Jedes Beispiel unten behält exakt dieselben Fakten, denselben Umfang und dieselben Zahlen (`fidelity` PASS) und entfernt dabei KI-Floskeln sowie englische Übersetzungsmuster.
+
 ### 1. Produkt- und UI-Text (`produktseite.md`)
 
 Vorher:
 
 ```text
-Darüber hinaus bietet unsere ganzheitliche Plattform die Bereitstellung einer Vielzahl von Agenten-CLIs, die sich nahtlos und mühelos auf das nächste Level heben lassen.
+Darüber hinaus übernimmt die App die Bereitstellung für eine Vielzahl von Agenten-CLIs und lässt sie nahtlos nebeneinander in einem nativen Mac-Fenster laufen, ohne Hooks, Wrapper oder Änderungen an den Einstellungen.
 ```
 
 Was der Checker meldet:
@@ -32,46 +34,50 @@ Was der Checker meldet:
 $ humanize-check scan --lang de produktseite.md
 produktseite.md:1 [de/DE-01/warn] 'Darüber hinaus' -> Typische KI-Floskel im Deutschen.
 produktseite.md:1 [de/DE-01/warn] 'nahtlos' -> Typische KI-Floskel im Deutschen.
-produktseite.md:1 [de/DE-01/warn] 'mühelos' -> Typische KI-Floskel im Deutschen.
 produktseite.md:1 [de/DE-02/info] 'die Bereitstellung' -> Schwerfälliger Nominalstil; direktes Verb prüfen.
-produktseite.md:1 [de/DE-03/warn] 'auf das nächste Level heben' -> Englischer Calque oder KI-Hype-Formel.
-produktseite.md:1 [de/DE-05/warn] 'ganzheitliche' -> KI-typisches Fülladjektiv; konkretes technisches Merkmal nennen.
-Summary: 5 warn, 1 info across 1 file(s).
+produktseite.md:1 [de/DE-04/warn] 'eine Vielzahl von' -> Generische Makro-Einleitung oder aufgeblähte Mengenangabe.
+Summary: 3 warn, 1 info across 1 file(s).
 ```
 
 Nach dem Umschreiben mit [`rules/de.md`](../../rules/de.md):
 
 ```text
-Mehrere Agenten-CLIs laufen nebeneinander in einem Fenster. Jede Sitzung behält ihre eigene Konfiguration, Anmeldung und Chronik ohne zusätzliche Hooks.
+Die App startet mehrere Agenten-CLIs nebeneinander in einem nativen Mac-Fenster, ohne Hooks, Wrapper oder Änderungen an den Einstellungen.
 ```
+
+Warum geändert: KI-Füllwörter (`Darüber hinaus`, `nahtlos`), die aufgeblähte Mengenangabe (`eine Vielzahl von`) und den Nominalstil (`die Bereitstellung`) durch ein direktes Verb (`startet`) ersetzt.
 
 ### 2. Absatz aus einem Technikblog (`blog-entwurf.md`)
 
 Vorher:
 
 ```text
-In der heutigen schnelllebigen Welt spielt eine facettenreiche Sandbox-Architektur eine entscheidende Rolle für die Durchführung schneller Tool-Aufrufe.
-Zusammenfassend lässt sich sagen, dass dieser Ansatz ein echter Game-Changer ist: Bei 3.548 Läufen sank die mittlere Antwortgröße von 12.028 B auf 2.278 B.
+Eine hohe Cache-Trefferquote spielt eine entscheidende Rolle, um Token-Kosten im Rahmen zu halten.
+In der Praxis zeigt sich jedoch ein vielschichtiges Bild: Es lässt sich festhalten, dass über 8 Tage an Sitzungen zwar 98% aller Tokens aus Cache-Lesezugriffen stammten, diese aber nur 52% der Gesamtkosten ausmachten.
+Der Grund liegt darin, dass jeder Cache-Miss einen deutlich teureren Schreibvorgang auslöst.
+Abschließend lässt sich sagen, dass diese teuren Cache-Schreibvorgänge bei Misses den Rest der Rechnung treiben.
 ```
 
 Was der Checker meldet:
 
 ```text
 $ humanize-check scan --lang de blog-entwurf.md
-blog-entwurf.md:1 [de/DE-02/info] 'die Durchführung' -> Schwerfälliger Nominalstil; direktes Verb prüfen.
-blog-entwurf.md:1 [de/DE-04/warn] 'In der heutigen schnelllebigen Welt' -> Generische Makro-Einleitung oder aufgeblähte Mengenangabe.
-blog-entwurf.md:1 [de/DE-05/warn] 'facettenreiche' -> KI-typisches Fülladjektiv; konkretes technisches Merkmal nennen.
-blog-entwurf.md:2 [de/DE-01/warn] 'Zusammenfassend lässt sich sagen' -> Typische KI-Floskel im Deutschen.
-blog-entwurf.md:2 [de/DE-03/warn] 'Game-Changer' -> Englischer Calque oder KI-Hype-Formel.
-Summary: 4 warn, 1 info across 1 file(s).
+blog-entwurf.md:1 [de/DE-03/warn] 'spielt eine entscheidende Rolle' -> Englischer Calque oder KI-Hype-Formel.
+blog-entwurf.md:2 [de/DE-01/warn] 'Es lässt sich festhalten' -> Typische KI-Floskel im Deutschen.
+blog-entwurf.md:2 [de/DE-05/warn] 'vielschichtiges' -> KI-typisches Fülladjektiv; konkretes technisches Merkmal nennen.
+blog-entwurf.md:4 [de/DE-01/warn] 'Abschließend lässt sich sagen' -> Typische KI-Floskel im Deutschen.
+Summary: 4 warn, 0 info across 1 file(s).
 ```
 
-Nach dem Umschreiben mit [`rules/de.md`](../../rules/de.md):
+Nach dem Umschreiben mit [`rules/de.md`](../../rules/de.md) (derselbe Dreischritt in drei Sätzen, dieselben Zahlen):
 
 ```text
-Verkettete Tool-Aufrufe in der Sandbox halten rohe Zwischenergebnisse aus dem Modellkontext heraus.
-Über 3.548 Läufe sank die mittlere Antwortgröße von 12.028 B auf 2.278 B.
+Bei einer hohen Cache-Trefferquote rechnet man mit niedrigen Token-Kosten, doch die Sitzungen aus 8 Tagen zeigten etwas anderes.
+Cache-Lesezugriffe machten 98% aller Tokens aus, aber nur 52% der Gesamtkosten.
+Jeder Cache-Miss löst einen deutlich teureren Schreibvorgang aus, und genau diese Schreibkosten treiben den Rest der Rechnung.
 ```
+
+Warum geändert: KI-Floskeln (`spielt eine entscheidende Rolle`, `Es lässt sich festhalten`, `Abschließend lässt sich sagen`) und das Fülladjektiv (`vielschichtiges`) gestrichen, ohne den Aufbau, die Begründung oder die Messwerte (`8`, `98%`, `52%`) zu verkürzen.
 
 Abschlussprüfung:
 
