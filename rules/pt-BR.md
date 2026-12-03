@@ -14,6 +14,7 @@ Elimine calques do inglês, vazamentos de português europeu e cacoetes de IA pa
    - Preferir `tem`/`têm` a `possui`/`possuem` quando o tom é direto.
 3. **Gerundismo raso no fim da frase:** Evitar caudas como `..., garantindo que...`, `..., permitindo mostrar...`, `..., confirmando que...`. Dividir em duas frases curtas.
 4. **Capitalização e pontuação:** Usar caixa de frase nos títulos (evitar Title Case do inglês). Remover travessões longos (`—`) usados como muleta; preferir vírgulas, parênteses ou ponto final. Usar aspas retas (`"`) em JSON/UI.
+5. **Vazamento de PT-PT, clichês corporativos e abertura enrolada:** Trocar termos europeus (*ficheiro* → `arquivo`, *utilizador* → `usuário`, *ecrã* → `tela`, *telemóvel* → `celular`, *aceder* → `acessar`) e calques como *endereçar um problema* (→ `resolver o problema`). Cortar *no cenário atual*, *mergulhar fundo*, *divisor de águas*, *peça-chave*, *não se trata apenas de X, mas sim de Y*, emojis decorativos em listas (`🚀` `💡`) e fechamentos genéricos (*Em conclusão*, *Portanto, fica claro que*).
 
 ## Exemplo
 

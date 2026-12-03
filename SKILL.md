@@ -33,9 +33,11 @@ Read the rule guide for the language you are editing before rewriting:
 
 ## Workflow
 
-1. **Pre-scan the draft** with the bundled checker (skip code blocks automatically):
+1. **Pre-scan the draft** with the bundled Python checker (or the optional Rust binary `humanize-check`, which shares the exact same `rules/patterns.json`):
    ```bash
    python3 scripts/check_humanize.py scan --lang <code|auto> <path>
+   # or, if installed:
+   humanize-check scan --lang <code|auto> <path>
    ```
 2. **Read the matching `rules/<code>.md` file** and rewrite the prose in the target language so it reads like a native practitioner wrote it directly, not like an English draft translated word for word.
 3. **Verify post-edit quality and fidelity** against the original file:
@@ -43,7 +45,7 @@ Read the rule guide for the language you are editing before rewriting:
    python3 scripts/check_humanize.py scan --lang <code|auto> <rewritten>
    python3 scripts/check_humanize.py fidelity <original> <rewritten>
    ```
-   The fidelity check verifies that numbers, URLs, footnotes, fenced blocks, YAML front matter (`slug`, `date`), and JSON key shapes/placeholders survived the edit.
+   The fidelity check verifies that numbers, URLs, footnotes, fenced blocks, YAML front matter (`slug`, `date`), and JSON key shapes/placeholders survived the edit. Both `scripts/check_humanize.py` and `humanize-check` accept `--patterns <file>` to load custom rules.
 4. **Optional deep Korean checks:** If you also have local Korean checkers installed (`slop-rewrite` or `im-not-ai`), you can run them alongside `scripts/check_humanize.py`.
 
 ## Multi-locale batch tips

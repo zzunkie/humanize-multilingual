@@ -1,10 +1,13 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
-import sys
 
 ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "scripts" / "check_humanize.py"
+RUST_BIN = ROOT / "cli" / "target" / "debug" / "humanize-check"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_humanize as ch  # noqa: E402
@@ -89,6 +92,223 @@ class CheckerTests(unittest.TestCase):
             self.assertEqual(ch.check_fidelity(orig, good), [])
             issues = ch.check_fidelity(orig, bad)
             self.assertGreaterEqual(len(issues), 3)
+
+    def test_custom_patterns_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            patterns = Path(tmp) / "custom_patterns.json"
+            patterns.write_text(
+                json.dumps(
+                    {
+                        "common": [
+                            {
+                                "id": "CUSTOM-01",
+                                "severity": "warn",
+                                "pattern": r"\bsynergy\b",
+                                "ignore_case": True,
+                                "message": "Avoid buzzword.",
+                            }
+                        ],
+                        "languages": {"en": []},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            sample = Path(tmp) / "sample.md"
+            sample.write_text("Synergy seamlessly works.\n", encoding="utf-8")
+            rules_set = ch.load_patterns(patterns)
+            findings = ch.scan_file(sample, "en", rules_set=rules_set)
+            self.assertEqual([f.rule_id for f in findings], ["CUSTOM-01"])
+
+
+class PythonRustParityTests(unittest.TestCase):
+    def _run_both(self, cli_args: list[str]) -> tuple[subprocess.CompletedProcess[str], subprocess.CompletedProcess[str]]:
+        if not RUST_BIN.is_file():
+            self.skipTest(f"Rust binary not built at {RUST_BIN}")
+        py_proc = subprocess.run(
+            [sys.executable, str(SCRIPT), *cli_args],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        rs_proc = subprocess.run(
+            [str(RUST_BIN), *cli_args],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return py_proc, rs_proc
+
+    def test_scan_json_parity_across_languages_and_formats(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sub = root / "nested"
+            sub.mkdir()
+
+            (root / "en.md").write_text(
+                "---\nslug: demo\ndate: 2026-12-03\n---\n\n"
+                "- **Key takeaway:** We seamlessly delve into details — confirming that `delve` works.\n\n"
+                "```python\n# seamlessly delve — ignored\n```\n",
+                encoding="utf-8",
+            )
+            (root / "ko.md").write_text(
+                "이 글에서는 비침투적인 기능을 제공합니다.\n",
+                encoding="utf-8",
+            )
+            (root / "ja.md").write_text(
+                "シームレスに実行することができます──あなたの環境で。\n",
+                encoding="utf-8",
+            )
+            (sub / "zh-Hans.md").write_text(
+                "值得注意的是，它能在当地无缝进行简单测试。\n",
+                encoding="utf-8",
+            )
+            (sub / "zh-Hant.md").write_text(
+                "值得注意的是，這個客戶端會進行簡單測試並顯示報錯。\n",
+                encoding="utf-8",
+            )
+            (sub / "es.md").write_text(
+                "Cabe destacar que soporta varias CLIs, permitiendo mejorar.\n",
+                encoding="utf-8",
+            )
+            (sub / "de.md").write_text(
+                "Darüber hinaus erleichtert es die Durchführung nahtlos.\n",
+                encoding="utf-8",
+            )
+            (sub / "fr.md").write_text(
+                "Force est de constater qu'il agit de manière transparente, permettant ainsi de gagner du temps.\n",
+                encoding="utf-8",
+            )
+            (sub / "pt-BR.md").write_text(
+                "Vale ressaltar que o invólucro funciona sem esforço, garantindo que tudo passe.\n",
+                encoding="utf-8",
+            )
+            # Non-alphabetical JSON keys to verify key-order parity
+            (root / "i18n.en.json").write_text(
+                '{"zebra": "Clean line", "alpha": "Let\'s dive in — seamlessly"}\n',
+                encoding="utf-8",
+            )
+            # Non-scannable file should be skipped by both
+            (root / "ignored.py").write_text("# seamlessly delve\n", encoding="utf-8")
+
+            py_proc, rs_proc = self._run_both(["scan", "--json", str(root)])
+            self.assertEqual(py_proc.returncode, rs_proc.returncode, f"py={py_proc.stderr} rs={rs_proc.stderr}")
+            self.assertEqual(json.loads(py_proc.stdout), json.loads(rs_proc.stdout))
+
+            # Info-only strict vs non-strict parity
+            info_only = root / "info_only.md"
+            info_only.write_text(
+                "The benchmark ran fast, confirming that the cache works.\n",
+                encoding="utf-8",
+            )
+            py_non_strict, rs_non_strict = self._run_both(["scan", "--lang", "en", "--json", str(info_only)])
+            self.assertEqual(py_non_strict.returncode, 0)
+            self.assertEqual(rs_non_strict.returncode, 0)
+            self.assertEqual(json.loads(py_non_strict.stdout), json.loads(rs_non_strict.stdout))
+
+            py_strict, rs_strict = self._run_both(["scan", "--lang", "en", "--strict", "--json", str(info_only)])
+            self.assertEqual(py_strict.returncode, 1)
+            self.assertEqual(rs_strict.returncode, 1)
+            self.assertEqual(json.loads(py_strict.stdout), json.loads(rs_strict.stdout))
+
+            # Custom --patterns override parity
+            custom = root / "custom.json"
+            custom.write_text(
+                json.dumps(
+                    {
+                        "common": [
+                            {
+                                "id": "CUST-01",
+                                "severity": "warn",
+                                "pattern": r"\bcache\b",
+                                "ignore_case": True,
+                                "message": "Custom test rule.",
+                            }
+                        ],
+                        "languages": {},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            py_cust, rs_cust = self._run_both(
+                ["scan", "--lang", "en", "--patterns", str(custom), "--json", str(info_only)]
+            )
+            self.assertEqual(py_cust.returncode, rs_cust.returncode)
+            self.assertEqual(json.loads(py_cust.stdout), json.loads(rs_cust.stdout))
+
+    def test_fidelity_json_parity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            orig_json = root / "orig.json"
+            good_json = root / "good.json"
+            bad_json = root / "bad.json"
+            orig_json.write_text(
+                json.dumps(
+                    {
+                        "title": "Read in {n} min",
+                        "link": "See [post](blog:demo)",
+                        "items": ["a", "b"],
+                        "count": 3,
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            good_json.write_text(
+                json.dumps(
+                    {
+                        "title": "{n}분 읽기",
+                        "link": "[글 보기](blog:demo)",
+                        "items": ["가", "나"],
+                        "count": 3,
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            bad_json.write_text(
+                json.dumps(
+                    {
+                        "title": "5분 읽기",
+                        "link": "[글 보기](blog:other)",
+                        "items": ["가"],
+                        "extra_key": True,
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+
+            for pair in [(orig_json, good_json), (orig_json, bad_json)]:
+                py_proc, rs_proc = self._run_both(["fidelity", "--json", str(pair[0]), str(pair[1])])
+                self.assertEqual(py_proc.returncode, rs_proc.returncode)
+                self.assertEqual(json.loads(py_proc.stdout), json.loads(rs_proc.stdout))
+
+            orig_md = root / "orig.md"
+            good_md = root / "good.md"
+            bad_md = root / "bad.md"
+            orig_md.write_text(
+                "---\nslug: code-mode\ndate: 2026-12-03\n---\n\n"
+                "Measured 4,459 runs (99.5%) in [Yardlet](https://yardlet.app)[^1].\n\n"
+                "```sh\necho 123\n```\n",
+                encoding="utf-8",
+            )
+            good_md.write_text(
+                "---\nslug: code-mode\ndate: 2026-12-03\n---\n\n"
+                "[Yardlet](https://yardlet.app)에서 4,459회(99.5%) 측정했다[^1].\n\n"
+                "```sh\necho 456\n```\n",
+                encoding="utf-8",
+            )
+            bad_md.write_text(
+                "---\nslug: changed\ndate: 2026-12-03\nupdated: 2026-12-04\n---\n\n"
+                "Measured 4,459 runs and 999 extra at https://example.com.\n",
+                encoding="utf-8",
+            )
+
+            for pair in [(orig_md, good_md), (orig_md, bad_md)]:
+                py_proc, rs_proc = self._run_both(["fidelity", "--json", str(pair[0]), str(pair[1])])
+                self.assertEqual(py_proc.returncode, rs_proc.returncode)
+                self.assertEqual(json.loads(py_proc.stdout), json.loads(rs_proc.stdout))
 
 
 if __name__ == "__main__":

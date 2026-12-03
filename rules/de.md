@@ -11,6 +11,7 @@ Entferne englische Satzmuster und typische KI-Floskeln, sodass der Text wie ein 
    - Im Deutschen bleiben geläufige Fachbegriffe (`CLI`, `Diff`, `Hook`, `Wrapper`, `Worktree`, `Schema`) unverändert; zusammengesetzte Wörter korrekt durchkoppeln (`Agenten-CLI`, `Standard-Modus`, `Tool-Aufruf`).
 4. **Satzbau und Zeichensetzung:** Keine englischen Geviertstriche (`—`) im Fließtext; stattdessen Kommas, Klammern oder kürzere Sätze setzen. Satzlänge variieren, statt jeden Absatz im selben Dreier-Rhythmus zu bauen.
 5. **Anrede konsistent halten:** Auf Produktseiten einheitlich `Sie` oder `du` durchziehen (nicht innerhalb derselben Seite mischen).
+6. **Typische KI-Floskeln, Calques und Überkopplung:** Streiche *Tauchen wir ein*, *in die Welt von*, *auf das nächste Level heben*, *Schlüsselrolle*, *Wandteppich*, *facettenreich*, *vielschichtig*, *ganzheitlich*, *eine Vielzahl von* sowie unbelegte Weichzeichner (*Experten gehen davon aus*, *in der heutigen schnelllebigen Zeit*). Normale deutsche Komposita nicht englisch durchkoppeln (`Analysewerkzeug` statt `Code-Analyse-Werkzeug`; Bindestrich nur bei Abkürzungen oder Fremdwörtern wie `CLI-Aufruf`).
 
 ## Beispiel
 

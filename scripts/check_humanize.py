@@ -4,7 +4,7 @@
 Supports 9 languages: en, ko, ja, zh-Hans, zh-Hant, es, de, fr, pt-BR.
 
 Usage:
-  python3 scripts/check_humanize.py scan [--lang auto|CODE] [--json] [--strict] <path>...
+  python3 scripts/check_humanize.py scan [--lang auto|CODE] [--json] [--strict] [--patterns FILE] <path>...
   python3 scripts/check_humanize.py fidelity [--json] <original> <rewritten>
 """
 
@@ -20,218 +20,40 @@ from pathlib import Path
 from typing import Any
 
 SUPPORTED_LANGS = ("en", "ko", "ja", "zh-Hans", "zh-Hant", "es", "de", "fr", "pt-BR")
+DEFAULT_PATTERNS_PATH = Path(__file__).resolve().parent.parent / "rules" / "patterns.json"
 
-# Each rule: (rule_id, severity, compiled_regex, message)
-COMMON_RULES: list[tuple[str, str, re.Pattern[str], str]] = [
-    ("COMMON-01", "warn", re.compile(r"—"), "Em dash (—); prefer commas, parentheses, or separate sentences."),
-    (
-        "COMMON-02",
-        "info",
-        re.compile(r"(?m)^\s*[-*]\s+\*\*[^*\n]{2,40}[:：]\*\*"),
-        "Bold-colon bullet pattern; vary with plain prose or subheadings when overused.",
-    ),
-]
+CompiledRule = tuple[str, str, re.Pattern[str], str]
+CompiledRuleSet = tuple[list[CompiledRule], dict[str, list[CompiledRule]]]
 
-LANG_RULES: dict[str, list[tuple[str, str, re.Pattern[str], str]]] = {
-    "en": [
-        (
-            "EN-01",
-            "warn",
-            re.compile(
-                r"\b(delve|seamlessly|effortlessly|game-changing|cutting-edge|tapestry|pivotal|underscore|foster)\b",
-                re.I,
-            ),
-            "Inflated AI cliché word.",
-        ),
-        (
-            "EN-02",
-            "warn",
-            re.compile(
-                r"\b(in today's fast-paced|let's dive in|in conclusion|going forward|one honest caveat|even more telling)\b",
-                re.I,
-            ),
-            "Staged throat-clearing or boilerplate wrap-up.",
-        ),
-        (
-            "EN-03",
-            "info",
-            re.compile(r",\s+(confirming|highlighting|ensuring|enabling|underscoring)\s+that\b", re.I),
-            "Participial tail; consider splitting into a direct sentence.",
-        ),
-    ],
-    "ko": [
-        (
-            "KO-01",
-            "warn",
-            re.compile(r"(되어지|보여지|만들어지|이루어지)"),
-            "이중 피동 또는 불필요한 피동 표현.",
-        ),
-        (
-            "KO-02",
-            "warn",
-            re.compile(r"(비침투적|심리스하게|간섭하지 않으면서도|혁신적인|압도적인|게임체인저)"),
-            "영어 직역 또는 과장 형용사.",
-        ),
-        (
-            "KO-03",
-            "warn",
-            re.compile(r"(이 글에서는|결론적으로|결국 남는 것은|여기서 핵심은|주목할 점은)"),
-            "서두 예고·결말 요약 상투구.",
-        ),
-        (
-            "KO-04",
-            "info",
-            re.compile(r"(을|를)\s+제공(합니다|한다|하고 있)"),
-            "범용 동사 '제공하다'; 실제 동작 동사로 교체 검토.",
-        ),
-    ],
-    "ja": [
-        (
-            "JA-01",
-            "warn",
-            re.compile(r"(シームレス|強力[なで]|不可欠|浮き彫り|物語って|と言えるでしょう|結論として|まとめると)"),
-            "AI定型語・誇張表現。",
-        ),
-        (
-            "JA-02",
-            "warn",
-            re.compile(r"(することができます|を提供しています|を可能にします)"),
-            "冗長な翻訳調述語。",
-        ),
-        (
-            "JA-03",
-            "info",
-            re.compile(r"あなたの"),
-            "英語直訳の「あなたの」; 文脈上不要なら省略または言い換えを検討。",
-        ),
-        (
-            "JA-04",
-            "warn",
-            re.compile(r"──"),
-            "全角ダッシュ（──）; 句点や括弧への言い換えを検討。",
-        ),
-    ],
-    "zh-Hans": [
-        (
-            "ZH-01",
-            "warn",
-            re.compile(r"(无缝|赋能|极致|至关重要|值得注意的是|总而言之|归根结底|截然不同的真相|显而易见)"),
-            "常见中文 AI 套词或空泛修饰。",
-        ),
-        (
-            "ZH-02",
-            "warn",
-            re.compile(r"在当地"),
-            "疑似将 local 误译为「在当地」（技术语境通常为「本地」）。",
-        ),
-        (
-            "ZH-03",
-            "info",
-            re.compile(r"进行.{1,4}(测试|测量|处理|分析|部署|运行)"),
-            "「进行 + 动词」名词化表达；可改为直接动词。",
-        ),
-    ],
-    "zh-Hant": [
-        (
-            "ZHT-01",
-            "warn",
-            re.compile(r"(無縫|賦能|極致|至關重要|值得注意的是|總而言之|歸根結底|截然不同的真相)"),
-            "常見 AI 套詞或空泛修飾。",
-        ),
-        (
-            "ZHT-02",
-            "warn",
-            re.compile(r"(進程|客戶端|補丁|默認|內存|軟件|報錯|智能體)"),
-            "混入中國大陸慣用語；建議改為台灣常用技術詞（行程、用戶端、修補、預設、記憶體、軟體、顯示錯誤、代理）。",
-        ),
-        (
-            "ZHT-03",
-            "info",
-            re.compile(r"進行.{1,4}(測試|測量|處理|分析|部署|執行)"),
-            "「進行 + 動詞」名詞化表達；可改為直接動詞。",
-        ),
-    ],
-    "es": [
-        (
-            "ES-01",
-            "warn",
-            re.compile(
-                r"\b(sin fisuras|cabe destacar|es fundamental|en última instancia|de manera fluida|solución integral)\b",
-                re.I,
-            ),
-            "Muletilla o adjetivo inflado de IA.",
-        ),
-        (
-            "ES-02",
-            "warn",
-            re.compile(r"\b(CLIs|APIs|SDKs|URLs)\b"),
-            "Plural anglicado en sigla; en español usar el artículo plural (las CLI, las API).",
-        ),
-        (
-            "ES-03",
-            "info",
-            re.compile(r",\s+(permitiendo|confirmando|garantizando|ofreciendo)\b", re.I),
-            "Gerundio de posterioridad; conviene dividir la oración.",
-        ),
-    ],
-    "de": [
-        (
-            "DE-01",
-            "warn",
-            re.compile(
-                r"\b(nahtlos|mühelos|bahnbrechend|wegweisend|zusammenfassend lässt sich sagen|es ist wichtig zu beachten|darüber hinaus)\b",
-                re.I,
-            ),
-            "Typische KI-Floskel im Deutschen.",
-        ),
-        (
-            "DE-02",
-            "info",
-            re.compile(r"\b(die Durchführung|die Bereitstellung|die Gewährleistung)\b"),
-            "Schwerfälliger Nominalstil; direktes Verb prüfen.",
-        ),
-    ],
-    "fr": [
-        (
-            "FR-01",
-            "warn",
-            re.compile(
-                r"\b(de manière transparente|sans couture|force est de constater|il convient de noter|incontournable|en somme)\b",
-                re.I,
-            ),
-            "Tournure stéréotypée d'IA en français.",
-        ),
-        (
-            "FR-02",
-            "info",
-            re.compile(r",\s+(permettant|confirmant|garantissant|offrant)\s+(ainsi\s+)?(de|que|un|une)\b", re.I),
-            "Participe présent en queue de phrase ; couper en deux phrases.",
-        ),
-    ],
-    "pt-BR": [
-        (
-            "PT-01",
-            "warn",
-            re.compile(
-                r"\b(vale ressaltar|sem esforço|em suma|fundamentalmente|eis o que|experiência fluida|solução abrangente)\b",
-                re.I,
-            ),
-            "Expressão batida de IA em português.",
-        ),
-        (
-            "PT-02",
-            "warn",
-            re.compile(r"\b(invólucro|transcrito|transcritos)\b", re.I),
-            "Calque literal do inglês; prefira wrapper / transcrição.",
-        ),
-        (
-            "PT-03",
-            "info",
-            re.compile(r",\s+(garantindo|permitindo|confirmando|possibilitando)\s+(que|a|o|um|uma)\b", re.I),
-            "Gerundismo raso no fim da frase; considere dividir a frase.",
-        ),
-    ],
-}
+_DEFAULT_RULES_CACHE: CompiledRuleSet | None = None
+
+
+def _compile_rule(entry: dict[str, Any]) -> CompiledRule:
+    flags = re.IGNORECASE if entry.get("ignore_case", False) else 0
+    return (
+        str(entry["id"]),
+        str(entry["severity"]),
+        re.compile(str(entry["pattern"]), flags),
+        str(entry["message"]),
+    )
+
+
+def load_patterns(patterns_path: Path | None = None) -> CompiledRuleSet:
+    path = patterns_path if patterns_path is not None else DEFAULT_PATTERNS_PATH
+    raw = path.read_text(encoding="utf-8")
+    data = json.loads(raw)
+    common = [_compile_rule(entry) for entry in data.get("common", [])]
+    languages: dict[str, list[CompiledRule]] = {}
+    for lang, entries in data.get("languages", {}).items():
+        languages[lang] = [_compile_rule(entry) for entry in entries]
+    return common, languages
+
+
+def get_default_rules() -> CompiledRuleSet:
+    global _DEFAULT_RULES_CACHE
+    if _DEFAULT_RULES_CACHE is None:
+        _DEFAULT_RULES_CACHE = load_patterns(DEFAULT_PATTERNS_PATH)
+    return _DEFAULT_RULES_CACHE
 
 
 @dataclass
@@ -298,7 +120,11 @@ def extract_json_strings(obj: Any) -> list[str]:
     return out
 
 
-def scan_file(path: Path, lang_arg: str) -> list[Finding]:
+def scan_file(
+    path: Path,
+    lang_arg: str,
+    rules_set: CompiledRuleSet | None = None,
+) -> list[Finding]:
     raw = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".json":
         data = json.loads(raw)
@@ -309,7 +135,8 @@ def scan_file(path: Path, lang_arg: str) -> list[Finding]:
         prose = mask_code_regions(body)
 
     lang = detect_lang(path, prose) if lang_arg == "auto" else lang_arg
-    rules = COMMON_RULES + LANG_RULES.get(lang, [])
+    common_rules, lang_rules = rules_set if rules_set is not None else get_default_rules()
+    rules = common_rules + lang_rules.get(lang, [])
     findings: list[Finding] = []
     for rule_id, severity, pattern, message in rules:
         for m in pattern.finditer(prose):
@@ -434,6 +261,12 @@ def main() -> int:
     p_scan.add_argument("--lang", default="auto", choices=("auto",) + SUPPORTED_LANGS)
     p_scan.add_argument("--json", action="store_true", dest="as_json")
     p_scan.add_argument("--strict", action="store_true", help="Exit 1 on warnings (or info+warnings).")
+    p_scan.add_argument(
+        "--patterns",
+        type=Path,
+        default=None,
+        help="Path to patterns.json file (default: rules/patterns.json).",
+    )
     p_scan.add_argument("paths", nargs="+")
 
     p_fid = sub.add_parser("fidelity", help="Verify invariant preservation between original and rewritten files.")
@@ -444,10 +277,11 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.cmd == "scan":
+        rules_set = load_patterns(args.patterns)
         files = collect_paths(args.paths)
         all_findings: list[Finding] = []
         for f in files:
-            all_findings.extend(scan_file(f, args.lang))
+            all_findings.extend(scan_file(f, args.lang, rules_set=rules_set))
         if args.as_json:
             print(json.dumps([asdict(x) for x in all_findings], ensure_ascii=False, indent=2))
         else:

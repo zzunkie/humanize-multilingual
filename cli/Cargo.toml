@@ -1,0 +1,15 @@
+[package]
+name = "humanize-check"
+version = "0.1.0"
+edition = "2021"
+description = "Fast multilingual AI-tell scanner and edit fidelity checker"
+license = "MIT"
+
+[[bin]]
+name = "humanize-check"
+path = "src/main.rs"
+
+[dependencies]
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }

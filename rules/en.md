@@ -11,6 +11,8 @@ Write like an engineer explaining what they built or measured, not like a press 
 5. **Mechanical triads and bold-colon lists:** Avoid defaulting to three parallel adjectives ("fast, reliable, and scalable") or turning every paragraph into `- **Label:** explanation` bullets when plain prose reads faster.
 6. **Summary-wrap endings:** Cut "In conclusion", "Ultimately", "Going forward", and moralizing final sentences. End on the last concrete fact or takeaway.
 7. **Punctuation:** Replace em dashes (`—`) with commas, parentheses, or periods. Cut filler `actually`, `basically`, `essentially`, `fundamentally`, and `in practice` unless they carry real contrast.
+8. **Copula avoidance and false ranges:** Use plain *is* / *has* instead of *serves as a testament/cornerstone*, *stands as*, or *boasts a*. Avoid "from X to Y" pairs that are not an actual scale ("from tiny scripts to enterprise clouds").
+9. **2025–2026 discourse markers and vague consensus:** Strip *at its core*, *let's unpack*, *worth noting that*, *the kicker is*, *quietly became/powers*, *industry experts note*, and engagement-bait sign-offs ("Curious how everyone handles this?"). Vary sentence length instead of writing uniform 18-word blocks.
 
 ## Examples
 

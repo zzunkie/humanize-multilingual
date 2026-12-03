@@ -16,6 +16,7 @@ Elimina los calcos del inglés y los tics habituales de textos generados por IA 
 3. **Gerundios de posterioridad:** Evitar cierres como `..., confirmando que...` o `..., permitiendo a los usuarios...`. Dividir en dos oraciones o usar una subordinada clara.
 4. **Mayúsculas y siglas:** Usar mayúscula inicial solo al comienzo de oración y en nombres propios (evitar Title Case inglés en títulos y subtítulos). En español las siglas no llevan `-s` de plural (`las CLI`, `las API`, no `CLIs` ni `APIs`).
 5. **Puntuación:** Evitar la raya larga (`—`) como muletilla inglesa; preferir comas, paréntesis o punto y seguido. Mantener un estilo de comillas coherente en cada archivo.
+6. **Falsas dicotomías y aperturas macro:** Evitar introducciones escolares («En el panorama tecnológico actual…», «Sumérgete en…», «Desbloquea todo su potencial», «Juega un papel crucial»), falsos contrastes tipo LinkedIn («No se trata solo de X, sino de Y», «Más que un simple X») y cierres repetitivos («En resumen, …»).
 
 ## Ejemplo
 
