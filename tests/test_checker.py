@@ -29,7 +29,7 @@ class CheckerTests(unittest.TestCase):
     def test_detects_language_specific_tells(self):
         samples = {
             "en": ("post.md", "We seamlessly delve into the landscape — right now.\n", {"COMMON-01", "EN-01"}),
-            "ko": ("ko.md", "이 글에서는 비침투적인 기능이 만들어지고 있습니다.\n", {"KO-01", "KO-02", "KO-03"}),
+            "ko": ("ko.md", "이 글에서는 비침투적인 기능이 만들어지고 있습니다. PRD를 화면으로 번역하고 기준을 잠갔습니다. 허수 자체 기각으로 오집계를 막았습니다.\n", {"KO-01", "KO-02", "KO-03", "KO-10", "KO-11", "KO-12"}),
             "ja": ("ja.md", "シームレスに実行することができます。\n", {"JA-01", "JA-02"}),
             "zh-Hans": ("zh-Hans.md", "值得注意的是，它能在当地无缝运行。\n", {"ZH-01", "ZH-02"}),
             "zh-Hant": ("zh-Hant.md", "值得注意的是，這個客戶端會顯示報錯。\n", {"ZHT-01", "ZHT-02"}),
@@ -401,10 +401,12 @@ class PythonRustParityTests(unittest.TestCase):
             mixed_ko.write_text(
                 "솔직히 말씀드릴게요. 댓글로 경험을 나눠 주세요.\n"
                 "운영 확정 수치가 아닙니다.\n"
+                "성과로 쓰지 않기로 한 수치와 판정 유보 항목.\n"
                 "프로젝트가 존재하지 않습니다.\n"
                 "바쁘신 와중에 연락드립니다.\n"
                 "전반적으로 긍정적인 성과를 달성했습니다.\n"
-                "강력하고 직관적인 도구입니다.\n",
+                "강력하고 직관적인 도구입니다.\n"
+                "PRD를 화면으로 번역하고 기준을 잠갔습니다. 허수 자체 기각으로 오집계를 막았습니다.\n",
                 encoding="utf-8",
             )
 

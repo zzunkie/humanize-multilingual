@@ -11,6 +11,8 @@ Goal: Put the decision, status, or bottleneck at the top, separate verified fact
 2. **Chronological throat-clearing:** Move "What changed / What is blocked / What needs a decision" above background context.
 3. **Phantom authority and passive dodging:** Replace "It was determined that further review may be needed" with who owns the next step and by when.
 4. **Mixed bullet grammar:** Keep parallel structure within a single list without turning every bullet into a bloated 4-line paragraph.
+5. **Performative analyst jargon and internal caveat headings:** Avoid tribunal or audit-style phrasing (`자체 기각`, `오집계`, `방문 증가 몫`, `판정 유보`) and do not elevate internal self-critique notes into top-level headings. Separate confirmed numbers from open experiments directly.
+6. **Macro cadence monotony across sections:** Vary section lead-ins instead of opening every section with the same "There are N things..." or `[Clause A], [Clause B] completed.` pattern.
 
 ## Example
 - **Before:** "Overall, the migration demonstrated meaningful progress across teams, though some edge cases may require additional review going forward."
