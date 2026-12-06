@@ -28,15 +28,15 @@ class CheckerTests(unittest.TestCase):
 
     def test_detects_language_specific_tells(self):
         samples = {
-            "en": ("post.md", "We seamlessly delve into the landscape — right now.\n", {"COMMON-01", "EN-01"}),
+            "en": ("post.md", "We seamlessly delve into the landscape — right now. We locked in the criteria and closed it as a failure.\n", {"COMMON-01", "EN-01", "EN-08"}),
             "ko": ("ko.md", "이 글에서는 비침투적인 기능이 만들어지고 있습니다. PRD를 화면으로 번역하고 기준을 잠갔습니다. 허수 자체 기각으로 오집계를 막았습니다.\n", {"KO-01", "KO-02", "KO-03", "KO-10", "KO-11", "KO-12"}),
-            "ja": ("ja.md", "シームレスに実行することができます。\n", {"JA-01", "JA-02"}),
-            "zh-Hans": ("zh-Hans.md", "值得注意的是，它能在当地无缝运行。\n", {"ZH-01", "ZH-02"}),
-            "zh-Hant": ("zh-Hant.md", "值得注意的是，這個客戶端會顯示報錯。\n", {"ZHT-01", "ZHT-02"}),
-            "es": ("es.md", "Cabe destacar que soporta varias CLIs sin fisuras.\n", {"ES-01", "ES-02"}),
-            "de": ("de.md", "Darüber hinaus arbeitet das Tool nahtlos.\n", {"DE-01"}),
-            "fr": ("fr.md", "Force est de constater qu'il marche de manière transparente.\n", {"FR-01"}),
-            "pt-BR": ("pt-BR.md", "Vale ressaltar que o invólucro funciona sem esforço.\n", {"PT-01", "PT-02"}),
+            "ja": ("ja.md", "シームレスに実行することができます。PRDを画面に翻訳し、基準をロックしました。\n", {"JA-01", "JA-02", "JA-08"}),
+            "zh-Hans": ("zh-Hans.md", "值得注意的是，它能在当地无缝运行。我们把PRD翻译成界面并锁定标准。\n", {"ZH-01", "ZH-02", "ZH-07"}),
+            "zh-Hant": ("zh-Hant.md", "值得注意的是，這個客戶端會顯示報錯。我們把PRD翻譯成畫面並鎖定標準。\n", {"ZHT-01", "ZHT-02", "ZHT-05"}),
+            "es": ("es.md", "Cabe destacar que soporta varias CLIs sin fisuras. Decidimos traducir el PRD a pantallas y bloqueamos los criterios.\n", {"ES-01", "ES-02", "ES-07"}),
+            "de": ("de.md", "Darüber hinaus arbeitet das Tool nahtlos. Wir haben es als Fehlschlag geschlossen.\n", {"DE-01", "DE-06"}),
+            "fr": ("fr.md", "Force est de constater qu'il marche de manière transparente. Nous avons verrouillé les critères.\n", {"FR-01", "FR-07"}),
+            "pt-BR": ("pt-BR.md", "Vale ressaltar que o invólucro funciona sem esforço. Travamos os critérios e fechamos como falha.\n", {"PT-01", "PT-02", "PT-07"}),
         }
         with tempfile.TemporaryDirectory() as tmp:
             for lang, (name, content, expected_ids) in samples.items():

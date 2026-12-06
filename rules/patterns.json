@@ -24,7 +24,9 @@
     {
       "id": "GENRE-SNS-01",
       "severity": "warn",
-      "genres": ["sns"],
+      "genres": [
+        "sns"
+      ],
       "pattern": "(?:\\bdrop your thoughts in the comments\\b|\\bwhat do you think\\?\\s*comment below\\b|댓글로 (?:의견|경험)을 나눠 주세요|コメントで教えてください|欢迎在评论区留言|歡迎在留言區分享|\\bdéjalo en los comentarios\\b|\\bschreib es in die Kommentare\\b|\\bdites-le en commentaire\\b|\\bconta nos comentários\\b)",
       "ignore_case": true,
       "message": "Copy-paste CTA cliché; keep engagement by replacing it with a specific question tied to the post."
@@ -32,7 +34,9 @@
     {
       "id": "GENRE-SNS-02",
       "severity": "warn",
-      "genres": ["sns"],
+      "genres": [
+        "sns"
+      ],
       "pattern": "(?:\\blet['’]?s be honest\\.?|\\bhere['’]?s the brutal truth:|솔직히 말씀드릴게요|正直に言います|说实话[，,]|老實說[，,]|\\bseamos honestos\\b|\\behrlich gesagt\\b|\\bsoyons honnêtes\\b|\\bsendo bem sincero\\b)",
       "ignore_case": true,
       "message": "Theatrical SNS opener; open directly with the concrete event, result, or observation."
@@ -40,7 +44,9 @@
     {
       "id": "GENRE-DECK-01",
       "severity": "warn",
-      "genres": ["deck"],
+      "genres": [
+        "deck"
+      ],
       "pattern": "(?:\\bnot guaranteed production (?:numbers|figures)\\b|\\bsubject to change depending on\\b|운영 확정 수치가 아닙니다|운영 수치가 아닙니다|상황에 따라.*변동될 수 있습니다|구조적 한계가 존재합니다|극대화하는 솔루션을 제공|本番保証値ではありません|仅供参考.*不构成承诺|僅供參考.*不構成承諾)",
       "ignore_case": true,
       "message": "Defensive slide hedge or B2B filler; replace with one concise factual scope note."
@@ -48,15 +54,20 @@
     {
       "id": "GENRE-DECK-02",
       "severity": "warn",
-      "genres": ["deck", "report"],
-      "pattern": "성과로\\s*쓰지\\s*않기로\\s*한|자가\\s*반박|판정\\s*유보\\s*항목",
-      "ignore_case": false,
+      "genres": [
+        "deck",
+        "report"
+      ],
+      "pattern": "성과로\\s*쓰지\\s*않기로\\s*한|자가\\s*반박|판정\\s*유보\\s*항목|\\bmetrics we (?:chose|decided) not to count\\b|\\bjudgment withheld\\b|\\bself-dismissed\\b|成果から除外した指標|判定留保|不计入成果的指标|暂缓判定|不計入成果的指標|暫緩判定|\\bmétricas que decidimos no contar\\b|\\bjuicio reservado\\b|\\bKennzahlen, die wir nicht werten\\b|\\bUrteil vorbehalten\\b|\\bindicateurs exclus volontairement\\b|\\bjugement réservé\\b|\\bmétricas que decidimos não contar\\b|\\bjulgamento reservado\\b",
+      "ignore_case": true,
       "message": "Internal self-caveat memo surfaced as a deliverable heading; separate verified facts from ongoing experiments plainly."
     },
     {
       "id": "GENRE-UI-01",
       "severity": "warn",
-      "genres": ["ui"],
+      "genres": [
+        "ui"
+      ],
       "pattern": "(?:\\ban unexpected error has occurred\\b|\\bplease kindly try again\\b|존재하지 않습니다|발생하였습니다|시도해 주시기 바랍니다|효율적인 워크플로를 시작해 보세요|予期しないエラーが発生いたしました|发生了一个意外错误|發生了非預期的錯誤)",
       "ignore_case": true,
       "message": "Stiff, over-polite, or cheerleader UI copy; state what happened and the next concrete action directly."
@@ -64,7 +75,9 @@
     {
       "id": "GENRE-EMAIL-01",
       "severity": "warn",
-      "genres": ["email"],
+      "genres": [
+        "email"
+      ],
       "pattern": "(?:\\bi hope this email finds you well\\b|\\bplease do not hesitate to reach out\\b|\\bat your earliest convenience\\b|바쁘신 와중에 연락드립니다|귀사의 무궁한 발전을 기원합니다|\\bespero que este correo te encuentre bien\\b|\\bich hoffe, diese e-mail erreicht sie\\b|\\bj['’]espère que cet e-mail vous trouve bien\\b|\\bespero que este e-mail o encontre bem\\b)",
       "ignore_case": true,
       "message": "Stock AI email opener or servile closer; state the purpose and requested action plainly."
@@ -72,7 +85,9 @@
     {
       "id": "GENRE-REPORT-01",
       "severity": "warn",
-      "genres": ["report"],
+      "genres": [
+        "report"
+      ],
       "pattern": "(?:\\boverall positive (?:progress|results)\\b|\\bmeaningful improvements across\\b|전반적으로 긍정적인 성과|종합적으로 판단컨대|全体的に良好な成果|总体呈现积极态势|整體呈現正向發展)",
       "ignore_case": true,
       "message": "Vague evaluative filler in report; state the measured delta, scope, and concrete outcome."
@@ -80,7 +95,9 @@
     {
       "id": "GENRE-DOCS-01",
       "severity": "warn",
-      "genres": ["docs"],
+      "genres": [
+        "docs"
+      ],
       "pattern": "(?:\\bpowerful and intuitive\\b|\\beffortless setup\\b|\\bblazing[- ]fast\\b|강력하고 직관적인|強力で直感的な|强大且直观|強大且直覺)",
       "ignore_case": true,
       "message": "Marketing hype inside technical docs; describe exact behavior, inputs, or measured latency instead."
@@ -133,10 +150,20 @@
       {
         "id": "EN-07",
         "severity": "info",
-        "genres": ["sns", "blog"],
+        "genres": [
+          "sns",
+          "blog"
+        ],
         "pattern": "(?m)^\\s*(?:curious\\s+how\\s+(?:everyone|others|you)\\b|how\\s+are\\s+you\\s+handling\\b|what'?s\\s+your\\s+take\\b|want\\s+me\\s+to\\s+expand\\s+on\\b)",
         "ignore_case": true,
         "message": "Engagement-bait closer or leaked assistant follow-up prompt."
+      },
+      {
+        "id": "EN-08",
+        "severity": "info",
+        "pattern": "\\b(?:closed (?:it )?as a failure|locked in the criteria|laid the groundwork for|without ripping (?:it|everything) up|self-dismissed|judgment withheld)\\b",
+        "ignore_case": true,
+        "message": "Overused physical-action metaphor or tribunal phrasing; use plain engineering verbs (ended, decided, prepared, separated)."
       }
     ],
     "ko": [
@@ -274,6 +301,13 @@
         "pattern": "単なる[^。\\n]{1,20}(?:ではなく|にとどまらず|に留まらず)",
         "ignore_case": false,
         "message": "「単なるXではなくY」の定型対比構文; 要点を直接記述。"
+      },
+      {
+        "id": "JA-08",
+        "severity": "warn",
+        "pattern": "(?:画面|UI|コード)に翻訳|失敗として閉じ|基準をロック|自ら棄却|判定留保|錯視(?:への)?警戒",
+        "ignore_case": false,
+        "message": "英語動詞の直訳・物理動作比喩・論文調の誇張表現。具体化・中止・事前決定・分離など自然な実務表現に置き換える。"
       }
     ],
     "zh-Hans": [
@@ -318,6 +352,13 @@
         "pattern": "(?m)(?:^|[。！？]\\s*)(?:说白了|扎心的是|残酷的真相是|换句话说|话虽如此|先说结论|一句话总结|痛点很清晰|核心逻辑是|真相很简单)[，：:,]",
         "ignore_case": false,
         "message": "刻意营造口语感或英文冒号引导句式；直接进入事实。"
+      },
+      {
+        "id": "ZH-07",
+        "severity": "warn",
+        "pattern": "(?:把|将)[^。\\n]{1,15}翻译成(?:界面|页面|代码)|以失败关闭|锁定标准|自行驳回|暂缓判定|错觉警惕",
+        "ignore_case": false,
+        "message": "英文动词直译、生硬物理隐喻或评审官腔；改用拆解为页面、终止、提前确定、区分影响等自然表达。"
       }
     ],
     "zh-Hant": [
@@ -348,6 +389,13 @@
         "pattern": "(不是[^。\\n]{1,25}[，,]而是|在當今(?:快速變遷|數位化|日新月異)的|這不僅是挑戰[，,]更是機遇|小夥伴們?|乾貨滿滿|一鍵解鎖)",
         "ignore_case": false,
         "message": "AI 演講式對比套話或中國行銷用語。"
+      },
+      {
+        "id": "ZHT-05",
+        "severity": "warn",
+        "pattern": "(?:把|將)[^。\\n]{1,15}翻譯成(?:介面|畫面|程式碼)|以失敗關閉|鎖定標準|自行駁回|暫緩判定|錯覺警戒",
+        "ignore_case": false,
+        "message": "英文動詞直譯、生硬物理隱喻或審判式口吻；改用拆解為畫面、終止、預先訂定、區分影響等自然實務用語。"
       }
     ],
     "es": [
@@ -392,6 +440,13 @@
         "pattern": "(?m)^(?:En resumen|En conclusión|Para concluir|Para finalizar),\\s",
         "ignore_case": false,
         "message": "Cierre escolar repetitivo; terminar en el último hecho concreto."
+      },
+      {
+        "id": "ES-07",
+        "severity": "warn",
+        "pattern": "\\b(?:traducir (?:un |el )?PRD a pantallas|cerramos como fallo|bloqueamos los criterios|autodescartamos|juicio reservado)\\b",
+        "ignore_case": true,
+        "message": "Calco verbal del inglés, metáfora física forzada o tono de tribunal; usar expresiones directas (convertir en pantallas, detener, definir criterios)."
       }
     ],
     "de": [
@@ -429,6 +484,13 @@
         "pattern": "\\b(facettenreich(?:e[nrs]?)?|vielschichtig(?:e[nrs]?)?|ganzheitlich(?:e[nrs]?)?|maßgeschneidert(?:e[nrs]?)?)\\b",
         "ignore_case": true,
         "message": "KI-typisches Fülladjektiv; konkretes technisches Merkmal nennen."
+      },
+      {
+        "id": "DE-06",
+        "severity": "warn",
+        "pattern": "\\b(?:PRD in Bildschirme übersetzen|als Fehlschlag geschlossen|Kriterien eingefroren|selbst verworfen|Urteil vorbehalten)\\b",
+        "ignore_case": true,
+        "message": "Englischer Verb-Calque, überzogene physische Metapher oder Gutachter-Jargon; sachliche Verben nutzen (umsetzen, beenden, festlegen)."
       }
     ],
     "fr": [
@@ -473,6 +535,13 @@
         "pattern": "\\b(ce n['’]est pas seulement\\b[^.\\n]{3,70}\\bc['’]est aussi|il ne s['’]agit pas (?:seulement )?de\\b[^.\\n]{3,70}\\bmais (?:plutôt|aussi) de)\\b",
         "ignore_case": true,
         "message": "Binarisme rhétorique d'IA ; formuler l'idée directement."
+      },
+      {
+        "id": "FR-07",
+        "severity": "warn",
+        "pattern": "\\b(?:traduire (?:un |le )?PRD en écrans|fermé comme échec|verrouillé les critères|auto-rejeté|jugement réservé)\\b",
+        "ignore_case": true,
+        "message": "Calque verbal de l'anglais, métaphore physique forcée ou jargon de tribunal ; préférer des verbes simples (concrétiser, arrêter, fixer)."
       }
     ],
     "pt-BR": [
@@ -517,6 +586,13 @@
         "pattern": "\\b(não se trata apenas de\\b[^.\\n]{3,80}\\bmas (?:sim|também) de|em conclusão|portanto, fica claro que|neste artigo, (?:vamos|iremos) (?:explorar|ver|mergulhar))\\b",
         "ignore_case": true,
         "message": "Contraste artificial ou introdução/fechamento mecânico de IA."
+      },
+      {
+        "id": "PT-07",
+        "severity": "warn",
+        "pattern": "\\b(?:traduzir (?:um |o )?PRD em telas|fechamos como falha|travamos os critérios|autodescartamos|julgamento reservado)\\b",
+        "ignore_case": true,
+        "message": "Calque verbal do inglês, metáfora física exagerada ou tom de parecer; usar verbos diretos (transformar em telas, encerrar, definir critérios)."
       }
     ]
   }

@@ -15,6 +15,16 @@ An agent skill and zero-dependency checker for stripping AI-generated tells and 
 4. **No decorative em dashes.** Do not insert em dashes (`—`) into prose; recast existing ones with commas, parentheses, or separate sentences.
 5. **Preserve each genre's purpose.** Rewriting strips AI filler, not the goal of the format. Keep genuine contextual engagement questions in `sns`, concise factual caveats in `deck`, layout-safe labels in `ui`, culturally appropriate courtesy in `email`, decision-first status and owners in `report`, exact commands and defaults in `docs`, and the author's reasoning arc in `blog`.
 
+## Cross-language 2nd-generation AI tells (all 9 languages)
+
+Beyond surface buzzwords, modern LLMs produce four subtle structural tells that pass basic word-level scanners:
+
+1. **Overused physical-action metaphors (all languages, sharpest in non-English targets):** Verbs modeled on `close as a failure`, `lock in criteria`, `cut 3 items`, `lay the groundwork`, `absorb into`, or `without ripping it up` can read well once, but clustering 4+ in one document sounds unmistakably AI-written. In non-English languages, literal translations of these verbs sound jarring even once; prefer plain domain verbs (`end`, `decide`, `drop`, `prepare`, `switch`).
+2. **Tribunal or audit-report tone (all languages):** Avoid performative analyst jargon (`self-dismissed`, `judgment withheld`, `false-positive attribution`, `integrity check`, `the next business day` when `a day later` works) and self-congratulatory meta commentary inside normal work docs.
+3. **Internal self-caveat memos elevated into headings (all languages):** Do not surface internal skepticism (`Metrics we chose not to count / judgment withheld`, `Caveats to guard against illusion`) as prominent titles just to perform objectivity. Separate verified facts from ongoing experiments plainly.
+4. **Macro rhythm and layout cloning (all languages):** Even when every individual sentence passes lint, repeating the same `[Clause A], [Clause B] did X.` headline cadence across 10+ slides or sections, stacking 4-column big KPI cards on every top row, repeating `01/02` pill badges, or opening every section with "There are N things..." exposes AI generation immediately. Mix noun-phrase titles with short sentences, and vary prose vs. subheadings.
+5. **English-to-target verb/metaphor calques (all 8 non-English languages):** Expressions that are normal in English (`translate a PRD into screens`, `hit a ceiling`, `root cause`, `landing`, `end-to-end measurement`) become obvious translationese when carried literally into Korean, Japanese, Chinese, Spanish, German, French, or Portuguese. Recast into each language's native engineering wording.
+
 ## Axis 1: Language routing
 
 Read the rule guide for the target language before rewriting:
