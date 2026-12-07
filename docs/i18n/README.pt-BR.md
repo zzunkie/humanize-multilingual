@@ -7,7 +7,7 @@ Um pacote de skills para agentes de código com dois verificadores equivalentes 
 - **9 idiomas**: `en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
 - **7 gêneros**: `ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
-Funciona no **Claude Code**, **Codex**, **Antigravity CLI** e **Cursor**. Nasceu durante a revisão do site em 9 idiomas e de 117 posts técnicos localizados do [Yardlet](https://github.com/zzunkie/yardlet), e foi refinado com pesquisas em comunidades nativas sobre padrões de escrita de IA em cada idioma.
+Funciona no **Claude Code**, **Codex**, **Antigravity CLI** e **Cursor**. Construído a partir de fluxos reais de revisão multilíngue e pesquisas em comunidades nativas sobre padrões de escrita de IA em cada idioma.
 
 ## Como funciona
 
@@ -97,17 +97,17 @@ PASS: fidelity invariants preserved.
 Antes:
 
 ```text
-Título: Lacuna no atendimento multilíngue noturno: impacto esperado da triagem inicial com IA
-Corpo: No expediente de 09:00-18:00, 51% das solicitações do exterior esperam até a manhã seguinte. Esta solução abrangente automatiza sem esforço a fatia de 41% de dúvidas rotineiras sobre reservas e políticas.
-Rodapé: Nota: os números refletem uma amostra de 4 meses e não são metas garantidas em produção. O prazo de integração de 2 semanas pode variar conforme a prontidão dos dados.
+Título: Iniciativa de otimização de latência de API: impacto esperado do cache na borda
+Corpo: Nos horários de pico, 38% das requisições do catálogo ultrapassam 800 ms. Esta solução abrangente adiciona sem esforço cache na borda para a fatia de 64% de tráfego somente leitura.
+Rodapé: Nota: os números refletem uma amostra de 30 dias em homologação e não são metas garantidas em produção. O prazo de rollout de 2 semanas pode variar conforme a prontidão da infraestrutura.
 ```
 
 Depois:
 
 ```text
-Título: 51% das solicitações do exterior chegam fora do expediente. A IA resolve na hora a fatia de 41% rotineira.
-Corpo: No expediente de 09:00-18:00, dúvidas noturnas ficam sem resposta até a manhã seguinte. A IA responde o tempo todo às perguntas rotineiras sobre reservas e políticas.
-Rodapé: Amostra de 4 meses · integração padrão em 2 semanas.
+Título: 38% das requisições do catálogo no pico passam de 800 ms. O cache na borda cobre a fatia de 64% somente leitura.
+Corpo: O pico no catálogo deixa as páginas de checkout mais lentas. Guardar em cache na borda as respostas somente leitura mantém a mediana abaixo de 120 ms.
+Rodapé: Amostra de 30 dias em homologação · rollout padrão em 2 semanas.
 ```
 
 Por que mudou: transformamos o título com dois-pontos em uma conclusão direta, cortamos clichês B2B (`solução abrangente`, `sem esforço`) e condensamos ressalvas defensivas (`não são metas garantidas em produção`, `pode variar conforme`) em uma única linha factual.
@@ -127,7 +127,7 @@ Por que mudou: transformamos o título com dois-pontos em uma conclusão direta,
 ## O que vem no repositório
 
 - [`SKILL.md`](../../SKILL.md): invariantes compartilhados de edição e roteamento em **9 idiomas × 7 gêneros**.
-- [`rules/patterns.json`](../../rules/patterns.json): fonte única com **66 regras regex** (10 regras comuns, incluindo 7 por gênero, mais 56 específicas para os 9 idiomas), usada igualmente pelo Python e pelo Rust.
+- [`rules/patterns.json`](../../rules/patterns.json): fonte única com **78 regras regex** (11 regras comuns, incluindo 8 por gênero, mais 67 específicas para os 9 idiomas), usada igualmente pelo Python e pelo Rust.
 - [`rules/<lang>.md`](../../rules/pt-BR.md) e [`genres/<genre>.md`](../../genres/ui.md): guias originais de estilo para cada idioma e cada gênero de documento.
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py): CLI em Python 3 usando apenas a biblioteca padrão, pronto para rodar localmente sem instalar pacotes.
 - [`cli/`](../../cli/) (`humanize-check`): CLI autônomo em Rust (`regex`, `serde`, `serde_json`) que embute `rules/patterns.json` na compilação e mantém paridade de saída com o script Python (validada em CI).
@@ -170,19 +170,19 @@ humanize-check fidelity original.md rewritten.md
 
 ## Idiomas suportados (`--lang`)
 
-O arquivo [`rules/patterns.json`](../../rules/patterns.json) reúne **66 regras**: **10 regras comuns** (3 gerais e 7 por gênero) e **56 regras específicas** distribuídas nos 9 idiomas.
+O arquivo [`rules/patterns.json`](../../rules/patterns.json) reúne **78 regras**: **11 regras comuns** (3 gerais e 8 por gênero) e **67 regras específicas** distribuídas nos 9 idiomas.
 
 | Idioma | Código | README traduzido | Guia de regras | Regras (`patterns.json`) | Foco principal |
 | --- | --- | --- | --- | --- | --- |
-| Inglês | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 7 | Verbos inflados, rodeios de cópula, marcadores de discurso 2025-2026, autoridade vaga, caudas participiais |
-| Coreano | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 9 | Calques `~에 있어서`, sujeitos inanimados, passiva dupla, aberturas de apostila, fórmulas de contraste |
-| Japonês | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 7 | Finais evasivos (`ではないでしょうか`), calques `静かに無視`, `〜することができます`, excesso de `あなた` |
-| Chinês simplificado | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 6 | `不是……而是……`, aberturas de falsa franqueza, jargões vazios (`底层逻辑`/`抓手`), `进行+verbo`, `在当地` |
-| Chinês tradicional (Taiwan) | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 4 | Muletas de IA e 29 filtros terminológicos China continental para Taiwan (`代碼`→`程式碼`, `緩存`→`快取`) |
-| Espanhol | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 6 | Calques do inglês (`CLIs`, `sumérgete`, `desbloquear potencial`), falsas dicotomias, gerúndios de posterioridade |
-| Alemão | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 5 | `nahtlos`/`Wandteppich`/`facettenreich`, aberturas genéricas, nominalização pesada |
-| Francês | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 6 | `faire du sens`, `adresser un problème`, `pierre angulaire`, enchimento de dissertação, contrastes binários |
-| Português do Brasil | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 6 | `divisor de águas`/`mergulhar`, vazamentos PT-PT (`ficheiro`/`utilizador`/`ecrã`), gerundismo final |
+| Inglês | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 8 | Verbos inflados, rodeios de cópula, marcadores de discurso 2025-2026, autoridade vaga, caudas participiais |
+| Coreano | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 12 | Calques `~에 있어서`, sujeitos inanimados, passiva dupla, aberturas de apostila, fórmulas de contraste |
+| Japonês | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 8 | Finais evasivos (`ではないでしょうか`), calques `静かに無視`, `〜することができます`, excesso de `あなた` |
+| Chinês simplificado | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 7 | `不是……而是……`, aberturas de falsa franqueza, jargões vazios (`底层逻辑`/`抓手`), `进行+verbo`, `在当地` |
+| Chinês tradicional (Taiwan) | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 5 | Muletas de IA e 29 filtros terminológicos China continental para Taiwan (`代碼`→`程式碼`, `緩存`→`快取`) |
+| Espanhol | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 7 | Calques do inglês (`APIs`, `sumérgete`, `desbloquear potencial`), falsas dicotomias, gerúndios de posterioridade |
+| Alemão | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 6 | `nahtlos`/`Wandteppich`/`facettenreich`, aberturas genéricas, nominalização pesada |
+| Francês | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 7 | `faire du sens`, `adresser un problème`, `pierre angulaire`, enchimento de dissertação, contrastes binários |
+| Português do Brasil | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 7 | `divisor de águas`/`mergulhar`, vazamentos PT-PT (`ficheiro`/`utilizador`/`ecrã`), gerundismo final |
 
 ## Testes
 

@@ -4,7 +4,7 @@
 
 An agent skill pack with dual **Python (zero-dependency)** and **Rust (single-binary)** checkers for removing AI writing tells and English-to-target translationese across **9 languages** (`en`, `ko`, `ja`, `zh-Hans`, `zh-Hant`, `es`, `de`, `fr`, `pt-BR`) and **7 document genres** (`ui`, `sns`, `deck`, `blog`, `email`, `report`, `docs`).
 
-Works with **Claude Code**, **Codex**, **Antigravity CLI**, and **Cursor**. Built while editing the 9-language product site and 117 localized blog posts for [Yardlet](https://github.com/zzunkie/yardlet), and refined with native-community AI-tell research across each language.
+Works with **Claude Code**, **Codex**, **Antigravity CLI**, and **Cursor**. Built from real-world multilingual editing workflows and native-community AI-tell research across each language.
 
 ## How it works
 
@@ -93,17 +93,17 @@ PASS: fidelity invariants preserved.
 Before:
 
 ```text
-Title: Nighttime Multilingual Support Gap: Expected Impact of 24/7 AI First-Line Coverage
-Body: Under a 09:00-18:00 schedule, 51% of overseas inquiries wait until the next morning. This proposal seamlessly automates the 41% routine share covering booking lookups and policy checks.
-Footnote: Note: Figures reflect a 4-month sample and are not guaranteed production numbers. The 2-week integration timeline is subject to change depending on data readiness.
+Title: API Latency Optimization Initiative: Expected Impact of Edge Caching
+Body: During peak hours, 38% of product catalog requests exceed 800 ms. This proposal seamlessly introduces edge caching for the 64% read-only traffic share.
+Footnote: Note: Figures reflect a 30-day staging sample and are not guaranteed production numbers. The 2-week rollout timeline is subject to change depending on infrastructure readiness.
 ```
 
 After:
 
 ```text
-Title: 51% of overseas inquiries arrive after hours. AI resolves the 41% routine share right away.
-Body: Under a 09:00-18:00 schedule, overnight inquiries sit unanswered until morning. AI handles routine booking lookups and policy checks around the clock.
-Footnote: 4-month inquiry sample · 2-week standard integration.
+Title: 38% of peak catalog requests exceed 800 ms. Edge caching covers the 64% read-only share.
+Body: Peak catalog traffic slows down checkout pages. Caching read-only product responses at the edge keeps median latency under 120 ms.
+Footnote: 30-day staging sample · 2-week standard rollout.
 ```
 
 Why changed: turned the colon-subtitle into a scannable conclusion, cut `seamlessly`, and compressed defensive safety disclaimers (`not guaranteed production numbers`, `subject to change depending on`) into one factual footnote line.
@@ -125,7 +125,7 @@ Native examples across all 3 genres for the other 8 languages live in each local
 ## What is inside
 
 - **`SKILL.md`**: Shared editing invariants plus 9-language × 7-genre routing.
-- **`rules/patterns.json`**: Single source of truth for **66 cross-engine regex rules** (10 common including 7 genre-scoped rules + 56 language-specific patterns across all 9 locales), shared identically by Python and Rust.
+- **`rules/patterns.json`**: Single source of truth for **78 cross-engine regex rules** (11 common including 8 genre-scoped rules + 67 language-specific patterns across all 9 locales), shared identically by Python and Rust.
 - **`rules/<lang>.md`** & **`genres/<genre>.md`**: Original prose guides for each language and each document genre.
 - **`scripts/check_humanize.py`**: Standard-library Python 3 CLI (zero external dependencies) for instant local use.
 - **`cli/` (`humanize-check`)**: Fast standalone Rust CLI (`regex`, `serde`, `serde_json` only) that embeds `rules/patterns.json` at compile time and maintains output parity with Python (verified in CI).
@@ -170,15 +170,15 @@ humanize-check fidelity original.md rewritten.md
 
 | Language | Code | Localized README | Rule guide | Rules (`patterns.json`) | Key focus |
 | --- | --- | --- | --- | --- | --- |
-| English | `en` | [README.md](README.md) | [rules/en.md](rules/en.md) | 7 | Inflated verbs, copula avoidance, 2025–2026 discourse markers, vague authority, participial tails |
-| Korean | `ko` | [한국어](docs/i18n/README.ko.md) | [rules/ko.md](rules/ko.md) | 9 | `~에 있어서` calques, inanimate subjects, double passives, textbook openers, contrast formulas |
-| Japanese | `ja` | [日本語](docs/i18n/README.ja.md) | [rules/ja.md](rules/ja.md) | 7 | Hedging endings (`ではないでしょうか`), `静かに無視` calques, `〜することができます`, overused `あなた` |
-| Simplified Chinese | `zh-Hans` | [简体中文](docs/i18n/README.zh-Hans.md) | [rules/zh-Hans.md](rules/zh-Hans.md) | 6 | `不是……而是……`, faux-candid openers, buzzwords (`底层逻辑`/`抓手`), `进行+verb`, `在当地` |
-| Traditional Chinese (Taiwan) | `zh-Hant` | [繁體中文](docs/i18n/README.zh-Hant.md) | [rules/zh-Hant.md](rules/zh-Hant.md) | 4 | AI fillers plus 29 PRC-to-Taiwan engineering term guards (`代碼`→`程式碼`, `緩存`→`快取`, etc.) |
-| Spanish | `es` | [Español](docs/i18n/README.es.md) | [rules/es.md](rules/es.md) | 6 | English calques (`CLIs`, `sumérgete`, `desbloquear potencial`), false dichotomies, trailing gerunds |
-| German | `de` | [Deutsch](docs/i18n/README.de.md) | [rules/de.md](rules/de.md) | 5 | `nahtlos`/`Wandteppich`/`facettenreich`, macro openers, heavy nominalization |
-| French | `fr` | [Français](docs/i18n/README.fr.md) | [rules/fr.md](rules/fr.md) | 6 | `faire du sens`, `adresser un problème`, `pierre angulaire`, dissertation padding, binary contrasts |
-| Brazilian Portuguese | `pt-BR` | [Português (BR)](docs/i18n/README.pt-BR.md) | [rules/pt-BR.md](rules/pt-BR.md) | 6 | `divisor de águas`/`mergulhar`, PT-PT leaks (`ficheiro`/`utilizador`/`ecrã`), trailing gerunds |
+| English | `en` | [README.md](README.md) | [rules/en.md](rules/en.md) | 8 | Inflated verbs, copula avoidance, 2025–2026 discourse markers, vague authority, participial tails |
+| Korean | `ko` | [한국어](docs/i18n/README.ko.md) | [rules/ko.md](rules/ko.md) | 12 | `~에 있어서` calques, inanimate subjects, double passives, textbook openers, contrast formulas |
+| Japanese | `ja` | [日本語](docs/i18n/README.ja.md) | [rules/ja.md](rules/ja.md) | 8 | Hedging endings (`ではないでしょうか`), `静かに無視` calques, `〜することができます`, overused `あなた` |
+| Simplified Chinese | `zh-Hans` | [简体中文](docs/i18n/README.zh-Hans.md) | [rules/zh-Hans.md](rules/zh-Hans.md) | 7 | `不是……而是……`, faux-candid openers, buzzwords (`底层逻辑`/`抓手`), `进行+verb`, `在当地` |
+| Traditional Chinese (Taiwan) | `zh-Hant` | [繁體中文](docs/i18n/README.zh-Hant.md) | [rules/zh-Hant.md](rules/zh-Hant.md) | 5 | AI fillers plus 29 PRC-to-Taiwan engineering term guards (`代碼`→`程式碼`, `緩存`→`快取`, etc.) |
+| Spanish | `es` | [Español](docs/i18n/README.es.md) | [rules/es.md](rules/es.md) | 7 | English calques (`APIs`, `sumérgete`, `desbloquear potencial`), false dichotomies, trailing gerunds |
+| German | `de` | [Deutsch](docs/i18n/README.de.md) | [rules/de.md](rules/de.md) | 6 | `nahtlos`/`Wandteppich`/`facettenreich`, macro openers, heavy nominalization |
+| French | `fr` | [Français](docs/i18n/README.fr.md) | [rules/fr.md](rules/fr.md) | 7 | `faire du sens`, `adresser un problème`, `pierre angulaire`, dissertation padding, binary contrasts |
+| Brazilian Portuguese | `pt-BR` | [Português (BR)](docs/i18n/README.pt-BR.md) | [rules/pt-BR.md](rules/pt-BR.md) | 7 | `divisor de águas`/`mergulhar`, PT-PT leaks (`ficheiro`/`utilizador`/`ecrã`), trailing gerunds |
 
 ## Testing
 

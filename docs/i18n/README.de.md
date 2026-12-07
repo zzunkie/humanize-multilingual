@@ -7,7 +7,7 @@ Ein Skill-Paket für Coding-Agenten mit zwei funktionsgleichen Prüfwerkzeugen i
 - **9 Sprachen**: `en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
 - **7 Genres**: `ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
-Funktioniert mit **Claude Code**, **Codex**, **Antigravity CLI** und **Cursor**. Das Paket entstand bei der Redaktion der neunsprachigen Produktseite und 117 lokalisierter Blogbeiträge für [Yardlet](https://github.com/zzunkie/yardlet) und wurde anhand von Stilanalysen muttersprachlicher Entwickler-Communities weiter geschärft.
+Funktioniert mit **Claude Code**, **Codex**, **Antigravity CLI** und **Cursor**. Das Paket entstand aus der redaktionellen Praxis für mehrsprachige Websites und technische Dokumentation sowie aus Stilanalysen muttersprachlicher Communities.
 
 ## Funktionsweise
 
@@ -26,7 +26,7 @@ Jedes Beispiel unten behält exakt dieselben Fakten, denselben Umfang und diesel
 Vorher:
 
 ```text
-Überschrift: Schlanker Arbeitsbereich für die Bereitstellung mehrerer Agenten-CLIs, nahtlos in einem Fenster.
+Überschrift: Schlanker Arbeitsbereich für die Bereitstellung mehrerer Projekte, nahtlos in einem Fenster.
 Leerzustand: Es existieren noch keine Projekte. Erstelle jetzt eines, um mühelos neue Möglichkeiten zu entdecken!
 Fehlermeldung: Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es zu einem späteren Zeitpunkt erneut.
 ```
@@ -34,7 +34,7 @@ Fehlermeldung: Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es zu ein
 Nachher:
 
 ```text
-Überschrift: Schlanker Arbeitsbereich, der mehrere Agenten-CLIs nebeneinander in einem Fenster startet.
+Überschrift: Schlanker Arbeitsbereich, der mehrere Projekte nebeneinander in einem Fenster öffnet.
 Leerzustand: Noch keine Projekte. Öffne einen Ordner, um deine erste Aufgabe zu starten.
 Fehlermeldung: Die Anfrage ließ sich nicht speichern. Versuche es gleich noch einmal.
 ```
@@ -95,20 +95,20 @@ PASS: fidelity invariants preserved.
 Vorher:
 
 ```text
-Titel: Versorgungslücke im mehrsprachigen Nacht-Support: Erwartete Wirkung der automatisierten Erstbearbeitung
-Text: Bei einer Besetzung von 09:00-18:00 warten 51% der Anfragen aus dem Ausland bis zum nächsten Morgen. Dieser ganzheitliche Ansatz automatisiert die 41% Routineanfragen zu Buchungen und Richtlinien nahtlos.
-Fußnote: Hinweis: Die Zahlen stammen aus einer Stichprobe über 4 Monate und sind keine verbindlichen Produktionswerte. Die Integrationsdauer von 2 Wochen kann je nach Datenlage abweichen.
+Titel: Initiative zur API-Latenzoptimierung: Erwartete Wirkung von Edge-Caching
+Text: Zu Stoßzeiten überschreiten 38% der Produktkatalog-Anfragen 800 ms. Dieser ganzheitliche Ansatz führt Edge-Caching für den 64%-Anteil reiner Leseanfragen nahtlos ein.
+Fußnote: Hinweis: Die Zahlen stammen aus einer 30-tägigen Staging-Stichprobe und sind keine verbindlichen Produktionswerte. Der Rollout von 2 Wochen kann je nach Infrastruktur-Bereitschaft abweichen.
 ```
 
 Nachher:
 
 ```text
-Titel: 51% der Auslandsanfragen treffen außerhalb der Geschäftszeiten ein. KI löst die 41% Routinefälle sofort.
-Text: Bei einer Besetzung von 09:00-18:00 bleiben nächtliche Anfragen bis zum Morgen liegen. Routineanfragen zu Buchungen und Richtlinien bearbeitet die KI rund um die Uhr.
-Fußnote: Anfragen-Stichprobe über 4 Monate · Standardintegration in 2 Wochen.
+Titel: 38% der Katalog-Anfragen zu Stoßzeiten dauern länger als 800 ms. Edge-Caching deckt den 64%-Leseanteil ab.
+Text: Hohe Kataloglast bremst die Checkout-Seiten aus. Werden Leseantworten am Edge zwischengespeichert, bleibt der Median unter 120 ms.
+Fußnote: 30-Tage-Staging-Stichprobe · Standard-Rollout in 2 Wochen.
 ```
 
-Warum geändert: Den Doppelpunkt-Titel in eine klare Kernaussage verwandelt, KI-Füllwörter (`ganzheitliche`, `nahtlos`) gestrichen und defensive Einschränkungen (`keine verbindlichen Produktionswerte`, `kann je nach Datenlage abweichen`) zu einer sachlichen Fußnote verdichtet.
+Warum geändert: Den Doppelpunkt-Titel in eine klare Kernaussage verwandelt, KI-Füllwörter (`ganzheitliche`, `nahtlos`) gestrichen und defensive Einschränkungen (`keine verbindlichen Produktionswerte`, `kann je nach Infrastruktur-Bereitschaft abweichen`) zu einer sachlichen Fußnote verdichtet.
 
 ## Unterstützte Genres (`--genre`)
 
@@ -125,7 +125,7 @@ Warum geändert: Den Doppelpunkt-Titel in eine klare Kernaussage verwandelt, KI-
 ## Inhalt des Repositories
 
 - [`SKILL.md`](../../SKILL.md): gemeinsame Bearbeitungsregeln plus Routing über **9 Sprachen × 7 Genres**.
-- [`rules/patterns.json`](../../rules/patterns.json): zentrale Regeldatei mit **66 Regex-Regeln** (10 gemeinsame Regeln, davon 7 genrespezifisch, plus 56 sprachspezifische Regeln für alle 9 Sprachen), identisch genutzt von Python und Rust.
+- [`rules/patterns.json`](../../rules/patterns.json): zentrale Regeldatei mit **78 Regex-Regeln** (11 gemeinsame Regeln, davon 8 genrespezifisch, plus 67 sprachspezifische Regeln für alle 9 Sprachen), identisch genutzt von Python und Rust.
 - [`rules/<lang>.md`](../../rules/de.md) und [`genres/<genre>.md`](../../genres/ui.md): eigenständige Stilleitfäden für jede Sprache und jedes Dokumentgenre.
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py): Python-3-CLI allein auf Basis der Standardbibliothek für den sofortigen lokalen Einsatz.
 - [`cli/`](../../cli/) (`humanize-check`): schnelles Rust-CLI (`regex`, `serde`, `serde_json`), das `rules/patterns.json` beim Kompilieren einbettet und in der CI auf identische Ausgabe mit Python geprüft wird.
@@ -168,19 +168,19 @@ humanize-check fidelity original.md rewritten.md
 
 ## Unterstützte Sprachen (`--lang`)
 
-Insgesamt enthält [`rules/patterns.json`](../../rules/patterns.json) **66 Regeln**: **10 gemeinsame Regeln** (3 allgemeine und 7 genrespezifische) sowie **56 sprachspezifische Regeln** über 9 Sprachen.
+Insgesamt enthält [`rules/patterns.json`](../../rules/patterns.json) **78 Regeln**: **11 gemeinsame Regeln** (3 allgemeine und 8 genrespezifische) sowie **67 sprachspezifische Regeln** über 9 Sprachen.
 
 | Sprache | Code | Übersetztes README | Regelleitfaden | Regeln (`patterns.json`) | Schwerpunkt |
 | --- | --- | --- | --- | --- | --- |
-| Englisch | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 7 | Aufgeblähte Verben, Kopula-Umgehungen, Diskursmarker 2025-2026, vage Autorität, Partizipialanhänge |
-| Koreanisch | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 9 | `~에 있어서`-Calques, unbelebte Subjekte, Doppelpassiv, Lehrbuch-Einstiege, Kontrastformeln |
-| Japanisch | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 7 | Ausweichende Endungen (`ではないでしょうか`), `静かに無視`-Calques, `〜することができます`, gehäuftes `あなた` |
-| Vereinfachtes Chinesisch | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 6 | `不是……而是……`, gespielte Offenheit, Konzern-Buzzwords (`底层逻辑`/`抓手`), `进行+Verb`, `在当地` |
-| Traditionelles Chinesisch (Taiwan) | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 4 | KI-Füllwörter plus 29 Terminologieprüfungen Festland vs. Taiwan (`代碼`→`程式碼`, `緩存`→`快取`) |
-| Spanisch | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 6 | Englische Calques (`CLIs`, `sumérgete`, `desbloquear potencial`), falsche Dichotomien, Nachzeit-Gerundien |
-| Deutsch | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 5 | `nahtlos`/`Wandteppich`/`facettenreich`, Makro-Einleitungen, schwerfälliger Nominalstil |
-| Französisch | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 6 | `faire du sens`, `adresser un problème`, `pierre angulaire`, Aufsatz-Füllsel, binäre Kontraste |
-| Brasilianisches Portugiesisch | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 6 | `divisor de águas`/`mergulhar`, PT-PT-Begriffe (`ficheiro`/`utilizador`/`ecrã`), End-Gerundien |
+| Englisch | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 8 | Aufgeblähte Verben, Kopula-Umgehungen, Diskursmarker 2025-2026, vage Autorität, Partizipialanhänge |
+| Koreanisch | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 12 | `~에 있어서`-Calques, unbelebte Subjekte, Doppelpassiv, Lehrbuch-Einstiege, Kontrastformeln |
+| Japanisch | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 8 | Ausweichende Endungen (`ではないでしょうか`), `静かに無視`-Calques, `〜することができます`, gehäuftes `あなた` |
+| Vereinfachtes Chinesisch | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 7 | `不是……而是……`, gespielte Offenheit, Konzern-Buzzwords (`底层逻辑`/`抓手`), `进行+Verb`, `在当地` |
+| Traditionelles Chinesisch (Taiwan) | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 5 | KI-Füllwörter plus 29 Terminologieprüfungen Festland vs. Taiwan (`代碼`→`程式碼`, `緩存`→`快取`) |
+| Spanisch | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 7 | Englische Calques (`APIs`, `sumérgete`, `desbloquear potencial`), falsche Dichotomien, Nachzeit-Gerundien |
+| Deutsch | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 6 | `nahtlos`/`Wandteppich`/`facettenreich`, Makro-Einleitungen, schwerfälliger Nominalstil |
+| Französisch | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 7 | `faire du sens`, `adresser un problème`, `pierre angulaire`, Aufsatz-Füllsel, binäre Kontraste |
+| Brasilianisches Portugiesisch | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 7 | `divisor de águas`/`mergulhar`, PT-PT-Begriffe (`ficheiro`/`utilizador`/`ecrã`), End-Gerundien |
 
 ## Tests
 

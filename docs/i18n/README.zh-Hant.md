@@ -7,7 +7,7 @@
 - **9 種語言**：`en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
 - **7 種文體**：`ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
-適用於 **Claude Code**、**Codex**、**Antigravity CLI** 與 **Cursor**。這套規則源自整理 [Yardlet](https://github.com/zzunkie/yardlet) 的 9 語系產品網站與 117 篇多語技術部落格文章，並納入各語系開發者社群對 AI 文風的研究整理。
+適用於 **Claude Code**、**Codex**、**Antigravity CLI** 與 **Cursor**。這套規則整理自多語系網站與技術文件的日常潤飾流程，並納入各語系社群對 AI 文風的研究整理。
 
 ## 運作方式
 
@@ -36,7 +36,7 @@
 修改後：
 
 ```text
-標題：輕量、不改動原本設定的多代理用戶端工作區。
+標題：輕量、不改動原本設定的多專案用戶端工作區。
 空狀態：還沒有任何專案。開啟資料夾就能開始第一項工作。
 錯誤訊息：無法儲存請求，請稍後再試。
 ```
@@ -101,20 +101,20 @@ PASS: fidelity invariants preserved.
 修改前：
 
 ```text
-標題：夜間多語客服缺口：24 小時 AI 第一線支援預期效益
-內文：在 09:00-18:00 班次下，51% 的海外詢問必須等到隔天早上才能回覆。本方案無縫對訂單查詢與規範核對等 41% 常規詢問進行自動化處理，為跨境服務打造抓手。
-註腳：備註：數字為 4 個月樣本推估，僅供參考，不構成承諾。2 週串接時程將視資料準備情況調整。
+標題：API 回應延遲最佳化提案：邊緣快取導入預期效益
+內文：尖峰時段有 38% 的商品目錄請求超過 800 ms。本方案無縫對 64% 的唯讀流量進行邊緣快取處理，為效能最佳化打造抓手。
+註腳：備註：數字為 30 天預發環境樣本推估，僅供參考，不構成承諾。2 週上線時程將視基礎設施準備情況調整。
 ```
 
 修改後：
 
 ```text
-標題：51% 的海外詢問落在非上班時段，AI 可即時解決其中 41% 的常規問題。
-內文：在 09:00-18:00 班次下，夜間詢問會累積到隔天早上。訂單查詢與規範核對這類常規詢問，改由 AI 全天候即時回覆。
-註腳：4 個月詢問樣本 · 標準串接期程 2 週。
+標題：尖峰時段 38% 的商品目錄請求超過 800 ms，邊緣快取可涵蓋其中 64% 的唯讀流量。
+內文：尖峰期目錄查詢變慢會拖累結帳頁面速度。將唯讀商品回應快取到邊緣節點後，中位延遲可壓在 120 ms 以內。
+註腳：30 天預發環境樣本 · 標準上線期程 2 週。
 ```
 
-改寫原因：將冒號副標題改為一眼能讀懂的結論句，刪去空洞修飾與名詞化動詞（`無縫`、`抓手`、`進行自動化處理`），並把防禦性免責宣告（`僅供參考，不構成承諾`）精簡成一行事實註腳。
+改寫原因：將冒號副標題改為一眼能讀懂的結論句，刪去空洞修飾與名詞化動詞（`無縫`、`抓手`、`進行邊緣快取處理`），並把防禦性免責宣告（`僅供參考，不構成承諾`）精簡成一行事實註腳。
 
 其餘 8 種語言的 3 類文體母語範例可於頁首的各在地化 README 檢視。
 
@@ -133,7 +133,7 @@ PASS: fidelity invariants preserved.
 ## 套件內容
 
 - [`SKILL.md`](../../SKILL.md)：共用編修不變條件（不憑空新增數據，完整保留程式碼圍欄、Markdown front matter、URL、註腳與 JSON 鍵名）以及 9 語系 × 7 文體路由規則。
-- [`rules/patterns.json`](../../rules/patterns.json)：Python 與 Rust 共用的 **66 條正規表達式規則**單一來源（10 條共通規則，含 7 條文體專屬規則 + 56 條語言專屬規則）。
+- [`rules/patterns.json`](../../rules/patterns.json)：Python 與 Rust 共用的 **78 條正規表達式規則**單一來源（11 條共通規則，含 8 條文體專屬規則 + 67 條語言專屬規則）。
 - [`rules/<lang>.md`](../../rules/zh-Hant.md) 與 [`genres/<genre>.md`](../../genres/ui.md)：各語言與各文件文體的原創潤飾指南。
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py)：僅使用 Python 3 標準函式庫的本機 CLI，無須額外安裝套件即可執行。
 - `cli/` (`humanize-check`)：獨立 Rust CLI（僅相依 `regex`、`serde`、`serde_json`），編譯時直接內嵌 `rules/patterns.json`，並在 CI 中驗證輸出與 Python 版本完全一致。
@@ -176,19 +176,19 @@ humanize-check fidelity original.md rewritten.md
 
 ## 支援語言 (`--lang`)
 
-[`rules/patterns.json`](../../rules/patterns.json) 共收錄 **66 條規則**（10 條共通規則，含 7 條文體專屬規則 + 56 條語言專屬規則）：
+[`rules/patterns.json`](../../rules/patterns.json) 共收錄 **78 條規則**（11 條共通規則，含 8 條文體專屬規則 + 67 條語言專屬規則）：
 
 | 語言 | 語系碼 | 在地化 README | 規則指南 | 規則數 | 檢查重點 |
 | --- | --- | --- | --- | --- | --- |
-| English | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 7 | 誇飾動詞、迴避連綴動詞、話語標記、模糊權威引用、句尾分詞構句 |
-| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 9 | `~에 있어서` 直譯、無生物主詞、雙重被動、教科書式開場、對比套語 |
-| 日本語 | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 7 | 模糊結尾（`ではないでしょうか`）、`静かに無視` 直譯、`〜することができます`、過度使用 `あなた` |
-| 简体中文 | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 6 | `不是……而是……`、假口語開場、流行黑話（`底层逻辑`/`抓手`）、`进行+动词`、`在当地` |
-| 繁體中文（台灣） | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 4 | AI 套詞與 29 組台灣技術詞彙把關（`代碼`→`程式碼`、`緩存`→`快取`、`進程`→`行程` 等） |
-| Español | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 6 | 英文直譯（`CLIs`、`sumérgete`、`desbloquear potencial`）、假二分法、句尾副動詞 |
-| Deutsch | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 5 | `nahtlos`/`Wandteppich`/`facettenreich`、宏大開場、過度名詞化 |
-| Français | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 6 | `faire du sens`、`adresser un problème`、`pierre angulaire`、申論式套話、二元對比 |
-| Português (BR) | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 6 | `divisor de águas`/`mergulhar`、歐洲葡語混入（`ficheiro`/`utilizador`/`ecrã`）、句尾動名詞 |
+| English | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 8 | 誇飾動詞、迴避連綴動詞、話語標記、模糊權威引用、句尾分詞構句 |
+| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 12 | `~에 있어서` 直譯、無生物主詞、雙重被動、教科書式開場、對比套語 |
+| 日本語 | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 8 | 模糊結尾（`ではないでしょうか`）、`静かに無視` 直譯、`〜することができます`、過度使用 `あなた` |
+| 简体中文 | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 7 | `不是……而是……`、假口語開場、流行黑話（`底层逻辑`/`抓手`）、`进行+动词`、`在当地` |
+| 繁體中文（台灣） | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 5 | AI 套詞與 29 組台灣技術詞彙把關（`代碼`→`程式碼`、`緩存`→`快取`、`進程`→`行程` 等） |
+| Español | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 7 | 英文直譯（`APIs`、`sumérgete`、`desbloquear potencial`）、假二分法、句尾副動詞 |
+| Deutsch | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 6 | `nahtlos`/`Wandteppich`/`facettenreich`、宏大開場、過度名詞化 |
+| Français | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 7 | `faire du sens`、`adresser un problème`、`pierre angulaire`、申論式套話、二元對比 |
+| Português (BR) | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 7 | `divisor de águas`/`mergulhar`、歐洲葡語混入（`ficheiro`/`utilizador`/`ecrã`）、句尾動名詞 |
 
 ## 測試
 

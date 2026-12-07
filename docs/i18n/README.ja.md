@@ -7,7 +7,7 @@
 - **9言語**: `en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
 - **7ジャンル**: `ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
-**Claude Code**、**Codex**、**Antigravity CLI**、**Cursor** に対応しています。[Yardlet](https://github.com/zzunkie/yardlet) の9言語製品サイトと117本の多言語ブログ記事を推敲する過程で開発し、各言語圏の開発者コミュニティで議論されているAI文体パターンを取り入れました。
+**Claude Code**、**Codex**、**Antigravity CLI**、**Cursor** に対応しています。実務での多言語サイト・技術ドキュメント推敲の知見と、各言語圏コミュニティで議論されているAI文体パターンをもとに整理しました。
 
 ## 仕組み
 
@@ -36,7 +36,7 @@
 修正後:
 
 ```text
-見出し: 軽く、設定を汚さずに複数のエージェントを並べられるワークスペース。
+見出し: 軽く、設定を変えずに複数プロジェクトを並べられるワークスペース。
 空の状態: プロジェクトはまだありません。フォルダを開いて最初の作業を始めましょう。
 エラー: リクエストを保存できませんでした。少し待ってからもう一度試してください。
 ```
@@ -101,17 +101,17 @@ PASS: fidelity invariants preserved.
 修正前:
 
 ```text
-タイトル: 夜間多言語CS空白の解消: 24時間AI一次対応の導入効果
-本文: 09:00-18:00の運用体制では海外からの問い合わせの51%が翌朝まで保留されています。本提案では予約確認や規定案内など定型問い合わせの41%をシームレスに自動化し、業務効率を高める仕組みを提供しています。
-脚注: 注記: 数値は直近4か月の標本に基づく試算であり、本番保証値ではありません。2週間の連携期間はデータ準備状況により変動する可能性があります。
+タイトル: APIレスポンス遅延改善提案: エッジキャッシュ導入の期待効果
+本文: ピーク時間帯の商品一覧リクエストの38%が800msを超えています。本提案では読み取り専用トラフィックの64%にエッジキャッシュをシームレスに導入し、応答速度を高める仕組みを提供しています。
+脚注: 注記: 数値は30日間のステージング標本に基づく試算であり、本番保証値ではありません。2週間の展開期間はインフラ準備状況により変動する可能性があります。
 ```
 
 修正後:
 
 ```text
-タイトル: 海外問い合わせの51%は営業時間外に届きます。定型41%をAIが即座に一次対応します。
-本文: 09:00-18:00の運用体制では夜間の問い合わせが翌朝まで残ります。予約確認や規定案内のような定型対応は、AIが時間帯を問わずその場で返答します。
-脚注: 直近4か月の問い合わせ標本 · 標準連携2週間。
+タイトル: ピーク時の商品一覧リクエスト38%が800ms超。エッジキャッシュで読み取り専用64%をカバーします。
+本文: ピーク時の商品一覧の遅延は購入画面の体感速度にも響きます。読み取り専用の応答をエッジでキャッシュすれば、中央値を120ms以下に抑えられます。
+脚注: 30日間のステージング標本 · 標準展開2週間。
 ```
 
 変更理由: コロン区切りの副題をひと目で伝わる結論見出しに変え、誇張表現（`シームレス`、`を提供しています`）と防御的な免責文（`本番保証値ではありません`、`変動する可能性があります`）を事実ベースの短い脚注1行へ整理しました。
@@ -133,7 +133,7 @@ PASS: fidelity invariants preserved.
 ## 同梱ファイル
 
 - [`SKILL.md`](../../SKILL.md): 共通の編集不変条件（数値の捏造禁止、コードフェンス・Markdownフロントマター・URL・脚注・JSONキーの保持）と9言語 × 7ジャンルルーティング定義。
-- [`rules/patterns.json`](../../rules/patterns.json): PythonとRustで完全共有する **66個の正規表現ルール**（ジャンル別7個を含む共通10個＋9言語別56個）の単一ソース。
+- [`rules/patterns.json`](../../rules/patterns.json): PythonとRustで完全共有する **78個の正規表現ルール**（ジャンル別8個を含む共通11個＋9言語別67個）の単一ソース。
 - [`rules/<lang>.md`](../../rules/ja.md) & [`genres/<genre>.md`](../../genres/ui.md): 各言語・各文書ジャンルごとの書き換えガイド。
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py): 標準ライブラリのみで動作するPython 3 CLI。インストール不要ですぐ使えます。
 - `cli/` (`humanize-check`): `rules/patterns.json` をコンパイル時に埋め込む単体Rust CLI（依存は `regex`、`serde`、`serde_json` のみ）。Python版との出力一致をCIで検証しています。
@@ -176,19 +176,19 @@ humanize-check fidelity original.md rewritten.md
 
 ## 対応言語 (`--lang`)
 
-共通ルール10個（基本3個＋ジャンル別7個）と言語別ルール56個の計 **66ルール** を [`rules/patterns.json`](../../rules/patterns.json) に収録しています。
+共通ルール11個（基本3個＋ジャンル別8個）と言語別ルール67個の計 **78ルール** を [`rules/patterns.json`](../../rules/patterns.json) に収録しています。
 
 | 言語 | コード | 多言語README | ルールガイド | ルール数 | 主な検出対象 |
 | --- | --- | --- | --- | --- | --- |
-| English | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 7 | 誇張動詞、コピュラ回避、談話標識、曖昧な権威付け、分詞構文の末尾 |
-| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 9 | `~에 있어서` 直訳、無生物主語、二重受身、教科書調導入、対比テンプレ |
-| 日本語 | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 7 | 曖昧な語尾（`ではないでしょうか`）、`静かに無視` 直訳、`〜することができます`、過剰な `あなた` |
-| 简体中文 | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 6 | `不是……而是……`、疑似口語導入、バズワード（`底层逻辑`/`抓手`）、`进行+动词`、`在当地` |
-| 繁體中文（台湾） | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 4 | AI定型語に加え29語の台湾技術用語ガード（`代碼`→`程式碼`、`緩存`→`快取` など） |
-| Español | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 6 | 英語直訳（`CLIs`、`sumérgete`、`desbloquear potencial`）、偽の二項対立、末尾現在分詞 |
-| Deutsch | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 5 | `nahtlos`/`Wandteppich`/`facettenreich`、大げさな導入、過剰な名詞化 |
-| Français | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 6 | `faire du sens`、`adresser un problème`、`pierre angulaire`、論文調の前置き、二項対比 |
-| Português (BR) | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 6 | `divisor de águas`/`mergulhar`、欧州ポルトガル語混入（`ficheiro`/`utilizador`/`ecrã`）、末尾動名詞 |
+| English | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 8 | 誇張動詞、コピュラ回避、談話標識、曖昧な権威付け、分詞構文の末尾 |
+| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 12 | `~에 있어서` 直訳、無生物主語、二重受身、教科書調導入、対比テンプレ |
+| 日本語 | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 8 | 曖昧な語尾（`ではないでしょうか`）、`静かに無視` 直訳、`〜することができます`、過剰な `あなた` |
+| 简体中文 | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 7 | `不是……而是……`、疑似口語導入、バズワード（`底层逻辑`/`抓手`）、`进行+动词`、`在当地` |
+| 繁體中文（台湾） | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 5 | AI定型語に加え29語の台湾技術用語ガード（`代碼`→`程式碼`、`緩存`→`快取` など） |
+| Español | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 7 | 英語直訳（`APIs`、`sumérgete`、`desbloquear potencial`）、偽の二項対立、末尾現在分詞 |
+| Deutsch | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 6 | `nahtlos`/`Wandteppich`/`facettenreich`、大げさな導入、過剰な名詞化 |
+| Français | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 7 | `faire du sens`、`adresser un problème`、`pierre angulaire`、論文調の前置き、二項対比 |
+| Português (BR) | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 7 | `divisor de águas`/`mergulhar`、欧州ポルトガル語混入（`ficheiro`/`utilizador`/`ecrã`）、末尾動名詞 |
 
 ## テスト
 

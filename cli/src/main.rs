@@ -1115,7 +1115,7 @@ mod tests {
             (
                 "es",
                 "es.md",
-                "Cabe destacar que soporta varias CLIs sin fisuras.\n",
+                "Cabe destacar que soporta varias APIs sin fisuras.\n",
                 &["ES-01", "ES-02"],
             ),
             (
@@ -1155,7 +1155,7 @@ mod tests {
 
     #[test]
     fn cjk_safe_number_extraction_matches_python() {
-        assert_eq!(extract_numbers("4,459회 측정했다"), vec!["4,459"]);
+        assert_eq!(extract_numbers("1,240회 측정했다"), vec!["1,240"]);
         assert_eq!(extract_numbers("v2 runs 2x faster at 99.5%"), vec!["99.5%"]);
         assert_eq!(extract_numbers("50%off and user_1"), vec!["50"]);
         assert_eq!(extract_numbers("abc123.45 and 123.45foo.67"), vec!["45", "123", "67"]);
@@ -1192,20 +1192,20 @@ mod tests {
         let bad_md = dir.join("bad.md");
         fs::write(
             &orig_md,
-            "---\nslug: code-mode\ndate: 2026-12-03\n---\n\n\
-             Measured 4,459 runs in [Yardlet](https://yardlet.app)[^1].\n",
+            "---\nslug: cache-benchmark\ndate: 2026-12-03\n---\n\n\
+             Measured 1,240 runs in [ExampleApp](https://example.com)[^1].\n",
         )
         .unwrap();
         fs::write(
             &good_md,
-            "---\nslug: code-mode\ndate: 2026-12-03\n---\n\n\
-             [Yardlet](https://yardlet.app)에서 4,459회 측정했다[^1].\n",
+            "---\nslug: cache-benchmark\ndate: 2026-12-03\n---\n\n\
+             [ExampleApp](https://example.com)에서 1,240회 측정했다[^1].\n",
         )
         .unwrap();
         fs::write(
             &bad_md,
             "---\nslug: changed\ndate: 2026-12-03\n---\n\n\
-             Measured 4,459 runs and 999 extra.\n",
+             Measured 1,240 runs and 999 extra.\n",
         )
         .unwrap();
 

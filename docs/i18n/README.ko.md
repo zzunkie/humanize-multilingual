@@ -7,7 +7,7 @@
 - **9개 언어**: `en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
 - **7개 장르**: `ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
-**Claude Code**, **Codex**, **Antigravity CLI**, **Cursor**에서 동작합니다. [Yardlet](https://github.com/zzunkie/yardlet)의 9개 언어 제품 사이트와 다국어 기술 블로그 117편을 다듬으면서 만들었고, 각 언어권 개발자 커뮤니티에서 정리된 AI 문체 패턴을 반영했습니다.
+**Claude Code**, **Codex**, **Antigravity CLI**, **Cursor**에서 동작합니다. 실제 다국어 문서·웹사이트 윤문 경험과 각 언어권 커뮤니티에서 정리된 AI 문체 패턴을 바탕으로 구성했습니다.
 
 ## 동작 방식
 
@@ -28,7 +28,7 @@
 수정 전:
 
 ```text
-헤드라인: 가볍고, 간섭하지 않으면서도 다재다능한 ADE.
+헤드라인: 가볍고, 심리스하게 연동되는 혁신적인 워크스페이스.
 빈 화면: 현재 프로젝트가 존재하지 않습니다. 지금 새 프로젝트를 생성하여 효율적인 워크플로를 시작해 보세요!
 오류 메시지: 요청을 처리하는 중 예기치 않은 오류가 발생하였습니다. 잠시 후 다시 시도해 주시기 바랍니다.
 ```
@@ -36,12 +36,12 @@
 수정 후:
 
 ```text
-헤드라인: 가볍고, 순정 그대로 쓰면서도 다재다능한 ADE.
+헤드라인: 가볍고 별도 설정 없이 바로 쓰는 팀 워크스페이스.
 빈 화면: 아직 프로젝트가 없습니다. 폴더를 열어 첫 작업을 시작하세요.
 오류 메시지: 요청을 저장하지 못했습니다. 잠시 후 다시 시도하세요.
 ```
 
-변경 이유: 영어 직역(`간섭하지 않으면서도`), 관료식·과공손 오류 문구(`존재하지 않습니다`, `발생하였습니다`, `시도해 주시기 바랍니다`), 응원조 빈 화면 문구(`효율적인 워크플로를 시작해 보세요!`)를 걷어내고 사용자가 겪은 상황과 다음 행동을 바로 알 수 있게 다듬었습니다.
+변경 이유: 영어 직역·과장 형용사(`심리스하게`, `혁신적인`), 관료식·과공손 오류 문구(`존재하지 않습니다`, `발생하였습니다`, `시도해 주시기 바랍니다`), 응원조 빈 화면 문구(`효율적인 워크플로를 시작해 보세요!`)를 걷어내고 사용자가 겪은 상황과 다음 행동을 바로 알 수 있게 다듬었습니다.
 
 ### 2. 소셜 게시물 (`--genre sns` · LinkedIn, X, Threads)
 
@@ -99,17 +99,17 @@ PASS: fidelity invariants preserved.
 수정 전:
 
 ```text
-제목: 야간 다국어 고객 문의 공백 해소: 24시간 AI 1차 응대 도입 기대 효과
-본문: 09:00-18:00 운영 시간 기준 해외 문의의 51%가 다음 날 아침까지 대기하는 구조적 한계가 존재합니다. 본 제안은 예약 조회와 규정 안내 등 정형 문의 비중 41%를 심리스하게 자동 처리하여 운영 효율을 극대화하는 솔루션을 제공합니다.
-각주: 참고: 위 수치는 최근 4개월 표본 기준이며 운영 확정 수치가 아닙니다. 2주 연동 일정은 데이터 준비 상황에 따라 변동될 수 있습니다.
+제목: API 응답 지연 개선 제안: 엣지 캐시 도입 기대 효과
+본문: 피크 시간대 상품 목록 요청의 38%가 800ms를 넘기는 구조적 한계가 존재합니다. 본 제안은 읽기 전용 트래픽 비중 64%에 엣지 캐시를 심리스하게 도입하여 운영 효율을 극대화하는 솔루션을 제공합니다.
+각주: 참고: 위 수치는 30일 스테이징 표본 기준이며 운영 확정 수치가 아닙니다. 2주 적용 일정은 인프라 준비 상황에 따라 변동될 수 있습니다.
 ```
 
 수정 후:
 
 ```text
-제목: 해외 문의 51%가 업무 시간 외에 들어옵니다. 정형 문의 41%는 AI가 바로 응대합니다.
-본문: 09:00-18:00 운영 체제에서는 야간 문의가 다음 날 아침까지 밀립니다. 예약 조회와 규정 안내 같은 반복 문의는 AI가 밤낮없이 바로 처리합니다.
-각주: 최근 4개월 문의 표본 · 표준 연동 2주.
+제목: 피크 시간대 상품 목록 요청 38%가 800ms를 넘깁니다. 엣지 캐시로 읽기 전용 트래픽 64%를 처리합니다.
+본문: 피크 시간대 목록 조회가 느려지면 결제 화면까지 같이 지연됩니다. 읽기 전용 응답을 엣지에서 캐시하면 응답 중앙값을 120ms 아래로 낮출 수 있습니다.
+각주: 30일 스테이징 표본 · 표준 적용 2주.
 ```
 
 변경 이유: 콜론 부제형 제목을 한눈에 읽히는 결론 문장으로 바꾸고, B2B 상투어(`구조적 한계가 존재합니다`, `심리스하게`, `극대화하는 솔루션을 제공`)와 방어적 면책 문구(`운영 확정 수치가 아닙니다`, `상황에 따라 변동될 수 있습니다`)를 간결한 사실 각주 한 줄로 압축했습니다.
@@ -131,7 +131,7 @@ PASS: fidelity invariants preserved.
 ## 구성 파일
 
 - [`SKILL.md`](../../SKILL.md): 공통 보존 규칙(숫자 임의 생성 금지, 코드 펜스·Markdown front matter·URL·각주·JSON 키 유지)과 9개 언어 × 7개 장르 라우팅 정의.
-- [`rules/patterns.json`](../../rules/patterns.json): Python과 Rust가 동일하게 읽는 **66개 정규식 규칙**(장르별 규칙 7개를 포함한 공통 10개 + 9개 언어별 56개)의 단일 원본.
+- [`rules/patterns.json`](../../rules/patterns.json): Python과 Rust가 동일하게 읽는 **78개 정규식 규칙**(장르별 규칙 8개를 포함한 공통 11개 + 9개 언어별 67개)의 단일 원본.
 - [`rules/<lang>.md`](../../rules/ko.md) & [`genres/<genre>.md`](../../genres/ui.md): 각 언어와 문서 장르별 원어민 윤문 가이드.
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py): 외부 패키지 없이 Python 3 표준 라이브러리만으로 바로 실행하는 기본 검사기.
 - `cli/` (`humanize-check`): 컴파일 시 `rules/patterns.json`을 내장하는 독립 실행형 Rust CLI (`regex`, `serde`, `serde_json`만 의존). CI에서 Python 출력과 동등성을 검증합니다.
@@ -174,19 +174,19 @@ humanize-check fidelity original.md rewritten.md
 
 ## 지원 언어 (`--lang`)
 
-공통 규칙 10개(기본 3개 + 장르별 7개)와 언어별 규칙 56개를 합쳐 총 **66개 규칙**이 [`rules/patterns.json`](../../rules/patterns.json)에 정의되어 있습니다.
+공통 규칙 11개(기본 3개 + 장르별 8개)와 언어별 규칙 67개를 합쳐 총 **78개 규칙**이 [`rules/patterns.json`](../../rules/patterns.json)에 정의되어 있습니다.
 
 | 언어 | 코드 | 번역 README | 규칙 가이드 | 규칙 수 | 주요 점검 항목 |
 | --- | --- | --- | --- | --- | --- |
-| English | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 7 | 과장 동사, 계사 회피, 담화 표지, 모호한 권위 인용, 분사구문 꼬리 |
-| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 9 | `~에 있어서` 번역투, 무생물 주어, 이중 피동, 교과서 서론, 대조 공식 |
-| 日本語 | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 7 | 모호한 어미(`ではないでしょうか`), `静かに無視` 직역, `〜することができます`, 과도한 `あなた` |
-| 简体中文 | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 6 | `不是……而是……`, 가짜 구어체 서두, 유행어(`底层逻辑`/`抓手`), `进行+动词`, `在当地` |
-| 繁體中文 (대만) | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 4 | AI 상투어 및 대만 표준 기술 용어 29종 검사(`代碼`→`程式碼`, `緩存`→`快取` 등) |
-| Español | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 6 | 영어 직역(`CLIs`, `sumérgete`, `desbloquear potencial`), 거짓 이분법, 후치 분사 |
-| Deutsch | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 5 | `nahtlos`/`Wandteppich`/`facettenreich`, 거창한 서두, 과도한 명사화 |
-| Français | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 6 | `faire du sens`, `adresser un problème`, `pierre angulaire`, 논술식 서론, 이항 대조 |
-| Português (BR) | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 6 | `divisor de águas`/`mergulhar`, PT-PT 혼입(`ficheiro`/`utilizador`/`ecrã`), 후치 분사 |
+| English | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 8 | 과장 동사, 계사 회피, 담화 표지, 모호한 권위 인용, 분사구문 꼬리 |
+| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 12 | `~에 있어서` 번역투, 무생물 주어, 이중 피동, 교과서 서론, 대조 공식 |
+| 日本語 | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 8 | 모호한 어미(`ではないでしょうか`), `静かに無視` 직역, `〜することができます`, 과도한 `あなた` |
+| 简体中文 | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 7 | `不是……而是……`, 가짜 구어체 서두, 유행어(`底层逻辑`/`抓手`), `进行+动词`, `在当地` |
+| 繁體中文 (대만) | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 5 | AI 상투어 및 대만 표준 기술 용어 29종 검사(`代碼`→`程式碼`, `緩存`→`快取` 등) |
+| Español | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 7 | 영어 직역(`APIs`, `sumérgete`, `desbloquear potencial`), 거짓 이분법, 후치 분사 |
+| Deutsch | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 6 | `nahtlos`/`Wandteppich`/`facettenreich`, 거창한 서두, 과도한 명사화 |
+| Français | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 7 | `faire du sens`, `adresser un problème`, `pierre angulaire`, 논술식 서론, 이항 대조 |
+| Português (BR) | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 7 | `divisor de águas`/`mergulhar`, PT-PT 혼입(`ficheiro`/`utilizador`/`ecrã`), 후치 분사 |
 
 ## 테스트
 

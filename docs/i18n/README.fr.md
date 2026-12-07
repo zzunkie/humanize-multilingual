@@ -7,7 +7,7 @@ Un pack de skills pour agents de développement, livré avec deux vérificateurs
 - **9 langues** : `en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
 - **7 genres** : `ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
-Fonctionne avec **Claude Code**, **Codex**, **Antigravity CLI** et **Cursor**. Créé lors de la révision du site produit en 9 langues et des 117 articles de blog localisés de [Yardlet](https://github.com/zzunkie/yardlet), puis affiné à partir des analyses de communautés natives sur les marqueurs de prose générée par IA dans chaque langue.
+Fonctionne avec **Claude Code**, **Codex**, **Antigravity CLI** et **Cursor**. Conçu à partir de flux réels de révision multilingue et d'analyses de communautés natives sur les marqueurs de prose générée par IA dans chaque langue.
 
 ## Fonctionnement
 
@@ -26,7 +26,7 @@ Chaque exemple ci-dessous conserve exactement les mêmes faits, la même portée
 Avant :
 
 ```text
-Titre : Un espace léger qui fait du sens pour adresser un problème courant et lancer vos agents de manière transparente.
+Titre : Un espace léger qui fait du sens pour adresser un problème courant et synchroniser vos projets de manière transparente.
 État vide : Aucun projet n'existe encore. Créez-en un maintenant pour libérer tout le potentiel de votre équipe !
 Erreur : Une erreur inattendue s'est produite. Veuillez aimablement réessayer ultérieurement.
 ```
@@ -34,7 +34,7 @@ Erreur : Une erreur inattendue s'est produite. Veuillez aimablement réessayer u
 Après :
 
 ```text
-Titre : Un espace léger qui répond à un problème concret : lancer vos agents côte à côte.
+Titre : Un espace léger qui répond à un problème concret : gérer vos projets côte à côte.
 État vide : Aucun projet pour l'instant. Ouvrez un dossier pour lancer votre première tâche.
 Erreur : Impossible d'enregistrer la requête. Réessayez dans un instant.
 ```
@@ -97,17 +97,17 @@ PASS: fidelity invariants preserved.
 Avant :
 
 ```text
-Titre : Décalage du support multilingue nocturne : impact attendu d'une couverture IA de premier niveau
-Corps : Avec des horaires de 09:00-18:00, 51% des demandes venues de l'étranger attendent le lendemain matin. Cette approche incontournable automatise de manière transparente les 41% de demandes courantes sur les réservations et les conditions.
-Note de bas de page : Remarque : les chiffres reposent sur un échantillon de 4 mois et ne constituent pas des valeurs garanties en production. Le délai d'intégration de 2 semaines peut varier selon la disponibilité des données.
+Titre : Initiative d'optimisation de la latence API : impact attendu du cache en périphérie
+Corps : Aux heures de pointe, 38% des requêtes du catalogue dépassent 800 ms. Cette approche incontournable introduit de manière transparente un cache en périphérie pour les 64% de trafic en lecture seule.
+Note de bas de page : Remarque : les chiffres reposent sur un échantillon de 30 jours en préproduction et ne constituent pas des valeurs garanties en production. Le délai de déploiement de 2 semaines peut varier selon l'état de l'infrastructure.
 ```
 
 Après :
 
 ```text
-Titre : 51% des demandes étrangères arrivent hors horaires. L'IA traite tout de suite les 41% de cas courants.
-Corps : Avec des horaires de 09:00-18:00, les demandes nocturnes restent sans réponse jusqu'au matin. L'IA répond en continu aux demandes courantes sur les réservations et les conditions.
-Note de bas de page : Échantillon de 4 mois · intégration standard en 2 semaines.
+Titre : 38% des requêtes du catalogue aux heures de pointe dépassent 800 ms. Le cache en périphérie couvre les 64% en lecture seule.
+Corps : Le pic de trafic sur le catalogue ralentit les pages de paiement. Mettre en cache les réponses en lecture seule en périphérie maintient la latence médiane sous 120 ms.
+Note de bas de page : Échantillon de 30 jours en préproduction · déploiement standard en 2 semaines.
 ```
 
 Pourquoi ce changement : transformation du titre à deux-points en conclusion lisible d'un coup d'œil, suppression des clichés (`incontournable`, `de manière transparente`) et condensation des réserves défensives (`ne constituent pas des valeurs garanties en production`, `peut varier selon`) en une seule ligne factuelle.
@@ -127,7 +127,7 @@ Pourquoi ce changement : transformation du titre à deux-points en conclusion li
 ## Contenu du dépôt
 
 - [`SKILL.md`](../../SKILL.md) : invariants communs de réécriture et routage sur **9 langues × 7 genres**.
-- [`rules/patterns.json`](../../rules/patterns.json) : source unique contenant **66 règles regex** (10 règles communes dont 7 liées aux genres, plus 56 règles propres aux 9 langues), partagées à l'identique entre Python et Rust.
+- [`rules/patterns.json`](../../rules/patterns.json) : source unique contenant **78 règles regex** (11 règles communes dont 8 liées aux genres, plus 67 règles propres aux 9 langues), partagées à l'identique entre Python et Rust.
 - [`rules/<lang>.md`](../../rules/fr.md) et [`genres/<genre>.md`](../../genres/ui.md) : guides de rédaction originaux pour chaque langue et chaque genre de document.
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py) : CLI Python 3 basé uniquement sur la bibliothèque standard pour un usage local immédiat.
 - [`cli/`](../../cli/) (`humanize-check`) : CLI autonome en Rust (`regex`, `serde`, `serde_json`) qui embarque `rules/patterns.json` à la compilation et garantit la même sortie que la version Python (vérifiée en CI).
@@ -170,19 +170,19 @@ humanize-check fidelity original.md rewritten.md
 
 ## Langues prises en charge (`--lang`)
 
-Le fichier [`rules/patterns.json`](../../rules/patterns.json) regroupe **66 règles** : **10 règles communes** (3 générales et 7 par genre) et **56 règles spécifiques** réparties sur 9 langues.
+Le fichier [`rules/patterns.json`](../../rules/patterns.json) regroupe **78 règles** : **11 règles communes** (3 générales et 8 par genre) et **67 règles spécifiques** réparties sur 9 langues.
 
 | Langue | Code | README traduit | Guide de règles | Règles (`patterns.json`) | Points ciblés |
 | --- | --- | --- | --- | --- | --- |
-| Anglais | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 7 | Verbes emphatiques, évitement de la copule, marqueurs de discours 2025-2026, autorité floue, queues participiales |
-| Coréen | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 9 | Calques `~에 있어서`, sujets inanimés, doubles passifs, ouvertures scolaires, formules de contraste |
-| Japonais | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 7 | Fins évasives (`ではないでしょうか`), calques `静かに無視`, `〜することができます`, abus de `あなた` |
-| Chinois simplifié | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 6 | `不是……而是……`, fausses confidences, jargon creux (`底层逻辑`/`抓手`), `进行+verbe`, `在当地` |
-| Chinois traditionnel (Taïwan) | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 4 | Chevilles IA et 29 contrôles terminologiques Chine continentale vers Taïwan (`代碼`→`程式碼`, `緩存`→`快取`) |
-| Espagnol | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 6 | Calques de l'anglais (`CLIs`, `sumérgete`, `desbloquear potencial`), fausses dichotomies, gérondifs de fin de phrase |
-| Allemand | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 5 | `nahtlos`/`Wandteppich`/`facettenreich`, introductions génériques, nominalisations lourdes |
-| Français | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 6 | `faire du sens`, `adresser un problème`, `pierre angulaire`, remplissage de dissertation, contrastes binaires |
-| Portugais (Brésil) | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 6 | `divisor de águas`/`mergulhar`, termes PT-PT (`ficheiro`/`utilizador`/`ecrã`), gérondifs en queue de phrase |
+| Anglais | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 8 | Verbes emphatiques, évitement de la copule, marqueurs de discours 2025-2026, autorité floue, queues participiales |
+| Coréen | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 12 | Calques `~에 있어서`, sujets inanimés, doubles passifs, ouvertures scolaires, formules de contraste |
+| Japonais | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 8 | Fins évasives (`ではないでしょうか`), calques `静かに無視`, `〜することができます`, abus de `あなた` |
+| Chinois simplifié | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 7 | `不是……而是……`, fausses confidences, jargon creux (`底层逻辑`/`抓手`), `进行+verbe`, `在当地` |
+| Chinois traditionnel (Taïwan) | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 5 | Chevilles IA et 29 contrôles terminologiques Chine continentale vers Taïwan (`代碼`→`程式碼`, `緩存`→`快取`) |
+| Espagnol | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 7 | Calques de l'anglais (`APIs`, `sumérgete`, `desbloquear potencial`), fausses dichotomies, gérondifs de fin de phrase |
+| Allemand | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 6 | `nahtlos`/`Wandteppich`/`facettenreich`, introductions génériques, nominalisations lourdes |
+| Français | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 7 | `faire du sens`, `adresser un problème`, `pierre angulaire`, remplissage de dissertation, contrastes binaires |
+| Portugais (Brésil) | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 7 | `divisor de águas`/`mergulhar`, termes PT-PT (`ficheiro`/`utilizador`/`ecrã`), gérondifs en queue de phrase |
 
 ## Tests
 

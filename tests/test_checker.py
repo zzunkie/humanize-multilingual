@@ -28,15 +28,15 @@ class CheckerTests(unittest.TestCase):
 
     def test_detects_language_specific_tells(self):
         samples = {
-            "en": ("post.md", "We seamlessly delve into the landscape — right now. We locked in the criteria and closed it as a failure.\n", {"COMMON-01", "EN-01", "EN-08"}),
-            "ko": ("ko.md", "이 글에서는 비침투적인 기능이 만들어지고 있습니다. PRD를 화면으로 번역하고 기준을 잠갔습니다. 허수 자체 기각으로 오집계를 막았습니다.\n", {"KO-01", "KO-02", "KO-03", "KO-10", "KO-11", "KO-12"}),
-            "ja": ("ja.md", "シームレスに実行することができます。PRDを画面に翻訳し、基準をロックしました。\n", {"JA-01", "JA-02", "JA-08"}),
-            "zh-Hans": ("zh-Hans.md", "值得注意的是，它能在当地无缝运行。我们把PRD翻译成界面并锁定标准。\n", {"ZH-01", "ZH-02", "ZH-07"}),
-            "zh-Hant": ("zh-Hant.md", "值得注意的是，這個客戶端會顯示報錯。我們把PRD翻譯成畫面並鎖定標準。\n", {"ZHT-01", "ZHT-02", "ZHT-05"}),
-            "es": ("es.md", "Cabe destacar que soporta varias CLIs sin fisuras. Decidimos traducir el PRD a pantallas y bloqueamos los criterios.\n", {"ES-01", "ES-02", "ES-07"}),
-            "de": ("de.md", "Darüber hinaus arbeitet das Tool nahtlos. Wir haben es als Fehlschlag geschlossen.\n", {"DE-01", "DE-06"}),
-            "fr": ("fr.md", "Force est de constater qu'il marche de manière transparente. Nous avons verrouillé les critères.\n", {"FR-01", "FR-07"}),
-            "pt-BR": ("pt-BR.md", "Vale ressaltar que o invólucro funciona sem esforço. Travamos os critérios e fechamos como falha.\n", {"PT-01", "PT-02", "PT-07"}),
+            "en": ("post.md", "We seamlessly delve into the landscape — right now. This laid the groundwork for growth and warrants further deliberation.\n", {"COMMON-01", "EN-01", "EN-08"}),
+            "ko": ("ko.md", "이 글에서는 비침투적인 기능이 만들어지고 있습니다. 마찰을 줄이고 토대를 깔았으며 면밀한 검토가 요구됩니다.\n", {"KO-01", "KO-02", "KO-03", "KO-10", "KO-11", "KO-12"}),
+            "ja": ("ja.md", "シームレスに実行することができます。フリクションを減らし、さらなる精査が求められます。\n", {"JA-01", "JA-02", "JA-08"}),
+            "zh-Hans": ("zh-Hans.md", "值得注意的是，它能在当地无缝运行。这套方案旨在降低摩擦并奠定坚实基础。\n", {"ZH-01", "ZH-02", "ZH-07"}),
+            "zh-Hant": ("zh-Hant.md", "值得注意的是，這個客戶端會顯示報錯。這套方案旨在降低摩擦並奠定堅實基礎。\n", {"ZHT-01", "ZHT-02", "ZHT-05"}),
+            "es": ("es.md", "Cabe destacar que soporta varias APIs sin fisuras. Esto busca reducir la fricción y sentar las bases para escalar.\n", {"ES-01", "ES-02", "ES-07"}),
+            "de": ("de.md", "Darüber hinaus arbeitet das Tool nahtlos. Dieser Schritt soll Reibung reduzieren und bedarf einer weiteren Prüfung.\n", {"DE-01", "DE-06"}),
+            "fr": ("fr.md", "Force est de constater qu'il marche de manière transparente. Ce changement vise à réduire la friction et mérite une analyse approfondie.\n", {"FR-01", "FR-07"}),
+            "pt-BR": ("pt-BR.md", "Vale ressaltar que o invólucro funciona sem esforço. Essa mudança visa reduzir o atrito e lançar as bases para escalar.\n", {"PT-01", "PT-02", "PT-07"}),
         }
         with tempfile.TemporaryDirectory() as tmp:
             for lang, (name, content, expected_ids) in samples.items():
@@ -75,18 +75,18 @@ class CheckerTests(unittest.TestCase):
             good = Path(tmp) / "good.md"
             bad = Path(tmp) / "bad.md"
             orig.write_text(
-                "---\nslug: code-mode\ndate: 2026-12-03\n---\n\n"
-                "Measured 4,459 runs in [Yardlet](https://yardlet.app)[^1].\n",
+                "---\nslug: cache-benchmark\ndate: 2026-12-03\n---\n\n"
+                "Measured 1,240 runs in [ExampleApp](https://example.com)[^1].\n",
                 encoding="utf-8",
             )
             good.write_text(
-                "---\nslug: code-mode\ndate: 2026-12-03\n---\n\n"
-                "[Yardlet](https://yardlet.app)에서 4,459회 측정했다[^1].\n",
+                "---\nslug: cache-benchmark\ndate: 2026-12-03\n---\n\n"
+                "[ExampleApp](https://example.com)에서 1,240회 측정했다[^1].\n",
                 encoding="utf-8",
             )
             bad.write_text(
                 "---\nslug: changed\ndate: 2026-12-03\n---\n\n"
-                "Measured 4,459 runs and 999 extra.\n",
+                "Measured 1,240 runs and 999 extra.\n",
                 encoding="utf-8",
             )
             self.assertEqual(ch.check_fidelity(orig, good), [])
@@ -361,20 +361,20 @@ class PythonRustParityTests(unittest.TestCase):
             good_md = root / "good.md"
             bad_md = root / "bad.md"
             orig_md.write_text(
-                "---\nslug: code-mode\ndate: 2026-12-03\n---\n\n"
-                "Measured 4,459 runs (99.5%) in [Yardlet](https://yardlet.app)[^1].\n\n"
+                "---\nslug: cache-benchmark\ndate: 2026-12-03\n---\n\n"
+                "Measured 1,240 runs (99.5%) in [ExampleApp](https://example.com)[^1].\n\n"
                 "```sh\necho 123\n```\n",
                 encoding="utf-8",
             )
             good_md.write_text(
-                "---\nslug: code-mode\ndate: 2026-12-03\n---\n\n"
-                "[Yardlet](https://yardlet.app)에서 4,459회(99.5%) 측정했다[^1].\n\n"
+                "---\nslug: cache-benchmark\ndate: 2026-12-03\n---\n\n"
+                "[ExampleApp](https://example.com)에서 1,240회(99.5%) 측정했다[^1].\n\n"
                 "```sh\necho 456\n```\n",
                 encoding="utf-8",
             )
             bad_md.write_text(
                 "---\nslug: changed\ndate: 2026-12-03\nupdated: 2026-12-04\n---\n\n"
-                "Measured 4,459 runs and 999 extra at https://example.com.\n",
+                "Measured 1,240 runs and 999 extra at https://other.example.\n",
                 encoding="utf-8",
             )
 
@@ -401,12 +401,12 @@ class PythonRustParityTests(unittest.TestCase):
             mixed_ko.write_text(
                 "솔직히 말씀드릴게요. 댓글로 경험을 나눠 주세요.\n"
                 "운영 확정 수치가 아닙니다.\n"
-                "성과로 쓰지 않기로 한 수치와 판정 유보 항목.\n"
+                "해석 시 유의사항 및 한계점.\n"
                 "프로젝트가 존재하지 않습니다.\n"
                 "바쁘신 와중에 연락드립니다.\n"
                 "전반적으로 긍정적인 성과를 달성했습니다.\n"
                 "강력하고 직관적인 도구입니다.\n"
-                "PRD를 화면으로 번역하고 기준을 잠갔습니다. 허수 자체 기각으로 오집계를 막았습니다.\n",
+                "마찰을 줄이고 토대를 깔았으며 면밀한 검토가 요구됩니다.\n",
                 encoding="utf-8",
             )
 

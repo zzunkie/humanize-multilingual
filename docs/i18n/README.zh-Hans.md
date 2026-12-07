@@ -7,7 +7,7 @@
 - **9 种语言**：`en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
 - **7 种体裁**：`ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
-支持 **Claude Code**、**Codex**、**Antigravity CLI** 和 **Cursor**。这套规则诞生于润色 [Yardlet](https://github.com/zzunkie/yardlet) 的 9 语言产品站点与 117 篇本地化技术博客的实战，并结合了各母语技术社区对 AI 文风的研究总结。
+支持 **Claude Code**、**Codex**、**Antigravity CLI** 和 **Cursor**。这套规则整理自多语言网站与技术文档的日常润色实践，并结合了各母语社区对 AI 文风的研究总结。
 
 ## 工作流程
 
@@ -36,7 +36,7 @@
 修改后：
 
 ```text
-标题：轻量、不干扰原配置的多代理工作区。
+标题：轻量、不干扰原配置的多项目工作区。
 空状态：还没有项目。打开一个文件夹即可开始第一项任务。
 错误提示：请求未能保存，请稍后再试。
 ```
@@ -100,17 +100,17 @@ PASS: fidelity invariants preserved.
 修改前：
 
 ```text
-标题：夜间多语种客服空缺：24 小时 AI 一线响应预期成效
-正文：在 09:00-18:00 班次下，51% 的海外咨询要等到次日清晨才能回复。本方案无缝自动化处理订单查询与政策核对等 41% 的常规咨询，为跨境服务提供抓手。
-脚注：备注：数据基于 4 个月样本测算，仅供参考，不构成承诺。2 周接入周期视数据准备情况可能调整。
+标题：API 响应延迟优化方案：边缘缓存引入预期成效
+正文：高峰时段 38% 的商品目录请求超过 800 ms。本方案无缝为 64% 的只读流量接入边缘缓存，为性能优化提供抓手。
+脚注：备注：数据基于 30 天预发样本测算，仅供参考，不构成承诺。2 周上线周期视基础设施准备情况可能调整。
 ```
 
 修改后：
 
 ```text
-标题：51% 的海外咨询集中在非工作时段，AI 可即时处理其中 41% 的常规问题。
-正文：在 09:00-18:00 班次下，夜间咨询会积压到次日清晨。订单查询和政策核对这类常规咨询由 AI 全天候即时答复。
-脚注：4 个月咨询样本 · 标准接入周期 2 周。
+标题：高峰时段 38% 的商品目录请求超过 800 ms，边缘缓存可覆盖其中 64% 的只读流量。
+正文：高峰期商品目录变慢会拖累结账页面体验。将只读商品响应缓存到边缘节点后，中位延迟可控制在 120 ms 以内。
+脚注：30 天预发样本 · 标准上线周期 2 周。
 ```
 
 改动原因：把冒号副标题改成一眼可见的结论句，删掉空洞修饰（`无缝`、`抓手`），并将防御性免责声明（`仅供参考，不构成承诺`）压缩为一行简洁的事实口径说明。
@@ -132,7 +132,7 @@ PASS: fidelity invariants preserved.
 ## 仓库内容
 
 - [`SKILL.md`](../../SKILL.md)：共享改写约束（禁止编造数据、保留代码围栏、Markdown front matter、URL、脚注和 JSON 键）以及 9 语言 × 7 体裁路由说明。
-- [`rules/patterns.json`](../../rules/patterns.json)：Python 与 Rust 共同读取的 **66 条正则规则**单一事实来源（10 条通用规则，含 7 条体裁专属规则 + 56 条分语言规则）。
+- [`rules/patterns.json`](../../rules/patterns.json)：Python 与 Rust 共同读取的 **78 条正则规则**单一事实来源（11 条通用规则，含 8 条体裁专属规则 + 67 条分语言规则）。
 - [`rules/<lang>.md`](../../rules/zh-Hans.md) 与 [`genres/<genre>.md`](../../genres/ui.md)：各语言与各文档体裁的原创润色指南。
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py)：仅依赖 Python 3 标准库的本地 CLI，克隆后立即可用。
 - `cli/` (`humanize-check`)：独立 Rust 命令行工具（仅依赖 `regex`、`serde`、`serde_json`），编译时内嵌 `rules/patterns.json`，CI 持续验证其与 Python 版输出一致。
@@ -175,19 +175,19 @@ humanize-check fidelity original.md rewritten.md
 
 ## 支持语言 (`--lang`)
 
-[`rules/patterns.json`](../../rules/patterns.json) 共收录 **66 条规则**（10 条通用规则，含 7 条体裁专属规则 + 56 条语言专用规则）：
+[`rules/patterns.json`](../../rules/patterns.json) 共收录 **78 条规则**（11 条通用规则，含 8 条体裁专属规则 + 67 条语言专用规则）：
 
 | 语言 | 代码 | 本地化 README | 规则指南 | 规则数 | 核心关注点 |
 | --- | --- | --- | --- | --- | --- |
-| English | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 7 | 夸大动词、回避系动词、高频话语标记、模糊权威引用、尾部现在分词 |
-| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 9 | `~에 있어서` 翻译腔、无生命主语、双重被动、教科书开头、固定对比句式 |
-| 日本語 | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 7 | 含糊句尾（`ではないでしょうか`）、`静かに無視` 直译、`〜することができます`、滥用 `あなた` |
-| 简体中文 | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 6 | `不是……而是……`、假口语开场、大厂黑话（`底层逻辑`/`抓手`）、`进行+动词`、`在当地` |
-| 繁體中文（台湾） | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 4 | AI 套词以及 29 组两岸技术术语隔离（`代碼`→`程式碼`、`緩存`→`快取` 等） |
-| Español | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 6 | 英文直译（`CLIs`、`sumérgete`、`desbloquear potencial`）、伪二分法、句尾副动词 |
-| Deutsch | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 5 | `nahtlos`/`Wandteppich`/`facettenreich`、宏大开场、重度名词化 |
-| Français | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 6 | `faire du sens`、`adresser un problème`、`pierre angulaire`、议论文套话、二元对比 |
-| Português (BR) | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 6 | `divisor de águas`/`mergulhar`、欧葡混入（`ficheiro`/`utilizador`/`ecrã`）、句尾动名词 |
+| English | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 8 | 夸大动词、回避系动词、高频话语标记、模糊权威引用、尾部现在分词 |
+| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 12 | `~에 있어서` 翻译腔、无生命主语、双重被动、教科书开头、固定对比句式 |
+| 日本語 | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 8 | 含糊句尾（`ではないでしょうか`）、`静かに無視` 直译、`〜することができます`、滥用 `あなた` |
+| 简体中文 | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 7 | `不是……而是……`、假口语开场、大厂黑话（`底层逻辑`/`抓手`）、`进行+动词`、`在当地` |
+| 繁體中文（台湾） | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 5 | AI 套词以及 29 组两岸技术术语隔离（`代碼`→`程式碼`、`緩存`→`快取` 等） |
+| Español | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 7 | 英文直译（`APIs`、`sumérgete`、`desbloquear potencial`）、伪二分法、句尾副动词 |
+| Deutsch | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 6 | `nahtlos`/`Wandteppich`/`facettenreich`、宏大开场、重度名词化 |
+| Français | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 7 | `faire du sens`、`adresser un problème`、`pierre angulaire`、议论文套话、二元对比 |
+| Português (BR) | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 7 | `divisor de águas`/`mergulhar`、欧葡混入（`ficheiro`/`utilizador`/`ecrã`）、句尾动名词 |
 
 ## 测试
 

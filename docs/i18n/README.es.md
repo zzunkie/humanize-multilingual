@@ -7,7 +7,7 @@ Un paquete de skills para agentes de programación con dos analizadores equivale
 - **9 idiomas**: `en` · `ko` · `ja` · `zh-Hans` · `zh-Hant` · `es` · `de` · `fr` · `pt-BR`
 - **7 géneros**: `ui` · `sns` · `deck` · `blog` · `email` · `report` · `docs`
 
-Compatible con **Claude Code**, **Codex**, **Antigravity CLI** y **Cursor**. Nació durante la edición del sitio de producto en 9 idiomas y 117 entradas de blog localizadas de [Yardlet](https://github.com/zzunkie/yardlet), y se afinó con investigación de comunidades nativas sobre patrones de escritura de IA en cada idioma.
+Compatible con **Claude Code**, **Codex**, **Antigravity CLI** y **Cursor**. Creado a partir de flujos reales de edición multilingüe e investigación de comunidades nativas sobre patrones de escritura de IA en cada idioma.
 
 ## Cómo funciona
 
@@ -26,7 +26,7 @@ Cada ejemplo siguiente conserva exactamente los mismos hechos, el mismo alcance 
 Antes:
 
 ```text
-Titular: Espacio de trabajo ligero que ejecuta múltiples CLIs de agentes sin fisuras.
+Titular: Espacio de trabajo ligero que conecta múltiples APIs sin fisuras.
 Estado vacío: Todavía no existen proyectos. ¡Crea uno ahora para desbloquear todo tu potencial!
 Error: Se ha producido un error inesperado. Por favor, vuelva a intentarlo más tarde.
 ```
@@ -34,12 +34,12 @@ Error: Se ha producido un error inesperado. Por favor, vuelva a intentarlo más 
 Después:
 
 ```text
-Titular: Espacio de trabajo ligero para ejecutar varias CLI de agentes en paralelo.
+Titular: Espacio de trabajo ligero para conectar varias API en paralelo.
 Estado vacío: Aún no hay proyectos. Abre una carpeta para empezar tu primera tarea.
 Error: No se pudo guardar la solicitud. Inténtalo de nuevo en un momento.
 ```
 
-Por qué cambió: se corrigió el plural anglicado (`CLIs` → `varias CLI`), se quitaron los clichés de marketing (`sin fisuras`, `desbloquear todo tu potencial`) y se reemplazó el error burocrático (`Se ha producido un error inesperado`) por indicaciones directas sobre qué ocurrió y qué hacer a continuación.
+Por qué cambió: se corrigió el plural anglicado (`APIs` → `varias API`), se quitaron los clichés de marketing (`sin fisuras`, `desbloquear todo tu potencial`) y se reemplazó el error burocrático (`Se ha producido un error inesperado`) por indicaciones directas sobre qué ocurrió y qué hacer a continuación.
 
 ### 2. Publicación social (`--genre sns` · LinkedIn, X, Threads)
 
@@ -97,17 +97,17 @@ PASS: fidelity invariants preserved.
 Antes:
 
 ```text
-Título: Brecha en la atención multilingüe nocturna: impacto esperado de la cobertura inicial con IA
-Cuerpo: En un horario de 09:00-18:00, el 51% de las consultas del extranjero espera hasta la mañana siguiente. Esta solución integral automatiza sin fisuras el 41% de consultas rutinarias sobre reservas y políticas.
-Nota al pie: Nota: las cifras reflejan una muestra de 4 meses y no son valores garantizados en producción. El plazo de integración de 2 semanas puede cambiar según la preparación de los datos.
+Título: Iniciativa de optimización de latencia API: impacto esperado de la caché en el borde
+Cuerpo: En horas pico, el 38% de las peticiones del catálogo supera los 800 ms. Esta solución integral introduce sin fisuras caché en el borde para el 64% del tráfico de solo lectura.
+Nota al pie: Nota: las cifras reflejan una muestra de 30 días en preproducción y no son valores garantizados en producción. El plazo de despliegue de 2 semanas puede cambiar según la preparación de la infraestructura.
 ```
 
 Después:
 
 ```text
-Título: El 51% de las consultas del extranjero llega fuera de horario. La IA resuelve al momento el 41% rutinario.
-Cuerpo: Con horario de 09:00-18:00, las consultas nocturnas quedan sin respuesta hasta la mañana siguiente. La IA atiende de forma continua las consultas rutinarias de reservas y políticas.
-Nota al pie: Muestra de 4 meses · integración estándar en 2 semanas.
+Título: El 38% de las peticiones del catálogo en horas pico supera los 800 ms. La caché en el borde cubre el 64% de solo lectura.
+Cuerpo: El tráfico pico del catálogo ralentiza las páginas de pago. Guardar en caché las respuestas de solo lectura en el borde mantiene la mediana por debajo de 120 ms.
+Nota al pie: Muestra de 30 días en preproducción · despliegue estándar en 2 semanas.
 ```
 
 Por qué cambió: se convirtió el título con dos puntos en una conclusión directa, se cortaron los clichés B2B (`solución integral`, `sin fisuras`) y se resumieron las aclaraciones defensivas (`no son valores garantizados en producción`, `puede cambiar según`) en una sola línea factual.
@@ -127,7 +127,7 @@ Por qué cambió: se convirtió el título con dos puntos en una conclusión dir
 ## Qué incluye el repositorio
 
 - [`SKILL.md`](../../SKILL.md): invariantes compartidas de edición y enrutamiento por **9 idiomas × 7 géneros**.
-- [`rules/patterns.json`](../../rules/patterns.json): fuente única de verdad con **66 reglas regex** (10 comunes, incluidas 7 reglas por género, más 56 reglas específicas para los 9 idiomas), compartida entre Python y Rust.
+- [`rules/patterns.json`](../../rules/patterns.json): fuente única de verdad con **78 reglas regex** (11 comunes, incluidas 8 reglas por género, más 67 reglas específicas para los 9 idiomas), compartida entre Python y Rust.
 - [`rules/<lang>.md`](../../rules/es.md) y [`genres/<genre>.md`](../../genres/ui.md): guías originales de estilo para cada idioma y cada género documental.
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py): CLI en Python 3 usando solo la biblioteca estándar, listo para ejecutarse al instante.
 - [`cli/`](../../cli/) (`humanize-check`): CLI independiente en Rust (`regex`, `serde`, `serde_json`) que incrusta `rules/patterns.json` en tiempo de compilación y mantiene paridad exacta de salida con Python (verificada en CI).
@@ -170,19 +170,19 @@ humanize-check fidelity original.md rewritten.md
 
 ## Idiomas admitidos (`--lang`)
 
-El conjunto reúne **66 reglas** en [`rules/patterns.json`](../../rules/patterns.json): **10 reglas comunes** (3 generales y 7 específicas por género) y **56 reglas específicas** repartidas entre los 9 idiomas.
+El conjunto reúne **78 reglas** en [`rules/patterns.json`](../../rules/patterns.json): **11 reglas comunes** (3 generales y 8 específicas por género) y **67 reglas específicas** repartidas entre los 9 idiomas.
 
 | Idioma | Código | README traducido | Guía de reglas | Reglas (`patterns.json`) | Enfoque principal |
 | --- | --- | --- | --- | --- | --- |
-| Inglés | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 7 | Verbos inflados, rodeos de cópula, marcadores de discurso 2025-2026, autoridad vaga, colas de participio |
-| Coreano | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 9 | Calcos `~에 있어서`, sujetos inanimados, pasivas dobles, aperturas de manual, fórmulas de contraste |
-| Japonés | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 7 | Cierres evasivos (`ではないでしょうか`), calcos `静かに無視`, `〜することができます`, exceso de `あなた` |
-| Chino simplificado | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 6 | `不是……而是……`, falsas aperturas francas, jerga vacía (`底层逻辑`/`抓手`), `进行+verbo`, `在当地` |
-| Chino tradicional (Taiwán) | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 4 | Muletillas de IA y 29 filtros terminológicos China continental a Taiwán (`代碼`→`程式碼`, `緩存`→`快取`) |
-| Español | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 6 | Calcos del inglés (`CLIs`, `sumérgete`, `desbloquear potencial`), falsas dicotomías, gerundios de posterioridad |
-| Alemán | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 5 | `nahtlos`/`Wandteppich`/`facettenreich`, aperturas genéricas, nominalización pesada |
-| Francés | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 6 | `faire du sens`, `adresser un problème`, `pierre angulaire`, estilo disertación, contrastes binarios |
-| Portugués (Brasil) | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 6 | `divisor de águas`/`mergulhar`, fugas de PT-PT (`ficheiro`/`utilizador`/`ecrã`), gerundismo final |
+| Inglés | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 8 | Verbos inflados, rodeos de cópula, marcadores de discurso 2025-2026, autoridad vaga, colas de participio |
+| Coreano | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 12 | Calcos `~에 있어서`, sujetos inanimados, pasivas dobles, aperturas de manual, fórmulas de contraste |
+| Japonés | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 8 | Cierres evasivos (`ではないでしょうか`), calcos `静かに無視`, `〜することができます`, exceso de `あなた` |
+| Chino simplificado | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 7 | `不是……而是……`, falsas aperturas francas, jerga vacía (`底层逻辑`/`抓手`), `进行+verbo`, `在当地` |
+| Chino tradicional (Taiwán) | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 5 | Muletillas de IA y 29 filtros terminológicos China continental a Taiwán (`代碼`→`程式碼`, `緩存`→`快取`) |
+| Español | `es` | [Español](README.es.md) | [rules/es.md](../../rules/es.md) | 7 | Calcos del inglés (`APIs`, `sumérgete`, `desbloquear potencial`), falsas dicotomías, gerundios de posterioridad |
+| Alemán | `de` | [Deutsch](README.de.md) | [rules/de.md](../../rules/de.md) | 6 | `nahtlos`/`Wandteppich`/`facettenreich`, aperturas genéricas, nominalización pesada |
+| Francés | `fr` | [Français](README.fr.md) | [rules/fr.md](../../rules/fr.md) | 7 | `faire du sens`, `adresser un problème`, `pierre angulaire`, estilo disertación, contrastes binarios |
+| Portugués (Brasil) | `pt-BR` | [Português (BR)](README.pt-BR.md) | [rules/pt-BR.md](../../rules/pt-BR.md) | 7 | `divisor de águas`/`mergulhar`, fugas de PT-PT (`ficheiro`/`utilizador`/`ecrã`), gerundismo final |
 
 ## Pruebas
 
