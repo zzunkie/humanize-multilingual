@@ -133,7 +133,7 @@ PASS: fidelity invariants preserved.
 ## 同梱ファイル
 
 - [`SKILL.md`](../../SKILL.md): 共通の編集不変条件（数値の捏造禁止、コードフェンス・Markdownフロントマター・URL・脚注・JSONキーの保持）と9言語 × 7ジャンルルーティング定義。
-- [`rules/patterns.json`](../../rules/patterns.json): PythonとRustで完全共有する **78個の正規表現ルール**（ジャンル別8個を含む共通11個＋9言語別67個）の単一ソース。
+- [`rules/patterns.json`](../../rules/patterns.json): PythonとRustで完全共有する **83個の正規表現ルール**（ジャンル別8個を含む共通11個＋9言語別72個）の単一ソース。
 - [`rules/<lang>.md`](../../rules/ja.md) & [`genres/<genre>.md`](../../genres/ui.md): 各言語・各文書ジャンルごとの書き換えガイド。
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py): 標準ライブラリのみで動作するPython 3 CLI。インストール不要ですぐ使えます。
 - `cli/` (`humanize-check`): `rules/patterns.json` をコンパイル時に埋め込む単体Rust CLI（依存は `regex`、`serde`、`serde_json` のみ）。Python版との出力一致をCIで検証しています。
@@ -174,14 +174,18 @@ humanize-check scan --lang auto --genre docs docs/
 humanize-check fidelity original.md rewritten.md
 ```
 
+### 3. オプション: 自分の文体を追加
+
+`~/.agents/skills/humanize-multilingual/personal/` に自分の文体ルールを置きます。スキルは標準ガイドの後に `<言語コード>.md`（例: `ja.md`）を読み、`patterns.json` で再度スキャンします。形式は [`rules/patterns.json`](../../rules/patterns.json) と同じです。再インストールや `--uninstall` を実行してもこのフォルダは残り、Gitの対象にもなりません。
+
 ## 対応言語 (`--lang`)
 
-共通ルール11個（基本3個＋ジャンル別8個）と言語別ルール67個の計 **78ルール** を [`rules/patterns.json`](../../rules/patterns.json) に収録しています。
+共通ルール11個（基本3個＋ジャンル別8個）と言語別ルール72個の計 **83ルール** を [`rules/patterns.json`](../../rules/patterns.json) に収録しています。
 
 | 言語 | コード | 多言語README | ルールガイド | ルール数 | 主な検出対象 |
 | --- | --- | --- | --- | --- | --- |
 | English | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 8 | 誇張動詞、コピュラ回避、談話標識、曖昧な権威付け、分詞構文の末尾 |
-| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 12 | `~에 있어서` 直訳、無生物主語、二重受身、教科書調導入、対比テンプレ |
+| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 17 | `~에 있어서` 直訳、無生物主語、二重受身、教科書調導入、対比テンプレ |
 | 日本語 | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 8 | 曖昧な語尾（`ではないでしょうか`）、`静かに無視` 直訳、`〜することができます`、過剰な `あなた` |
 | 简体中文 | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 7 | `不是……而是……`、疑似口語導入、バズワード（`底层逻辑`/`抓手`）、`进行+动词`、`在当地` |
 | 繁體中文（台湾） | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 5 | AI定型語に加え29語の台湾技術用語ガード（`代碼`→`程式碼`、`緩存`→`快取` など） |
