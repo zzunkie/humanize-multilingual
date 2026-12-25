@@ -20,7 +20,11 @@ if [[ "${1:-}" == "--uninstall" ]]; then
       echo "Removed symlink: ${link}"
     fi
   done
-  if [[ -d "${INSTALL_ROOT}" ]]; then
+  if [[ -d "${INSTALL_ROOT}/personal" ]]; then
+    rm -rf "${INSTALL_ROOT:?}/rules" "${INSTALL_ROOT:?}/genres" "${INSTALL_ROOT:?}/scripts"
+    rm -f "${INSTALL_ROOT:?}/SKILL.md" "${INSTALL_ROOT:?}/CREDITS.md"
+    echo "Removed skill files and kept your personal style: ${INSTALL_ROOT}/personal"
+  elif [[ -d "${INSTALL_ROOT}" ]]; then
     rm -rf "${INSTALL_ROOT:?}"
     echo "Removed skill directory: ${INSTALL_ROOT}"
   fi

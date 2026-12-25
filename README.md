@@ -125,7 +125,7 @@ Native examples across all 3 genres for the other 8 languages live in each local
 ## What is inside
 
 - **`SKILL.md`**: Shared editing invariants plus 9-language × 7-genre routing.
-- **`rules/patterns.json`**: Single source of truth for **78 cross-engine regex rules** (11 common including 8 genre-scoped rules + 67 language-specific patterns across all 9 locales), shared identically by Python and Rust.
+- **`rules/patterns.json`**: Single source of truth for **83 cross-engine regex rules** (11 common including 8 genre-scoped rules + 72 language-specific patterns across all 9 locales), shared identically by Python and Rust.
 - **`rules/<lang>.md`** & **`genres/<genre>.md`**: Original prose guides for each language and each document genre.
 - **`scripts/check_humanize.py`**: Standard-library Python 3 CLI (zero external dependencies) for instant local use.
 - **`cli/` (`humanize-check`)**: Fast standalone Rust CLI (`regex`, `serde`, `serde_json` only) that embeds `rules/patterns.json` at compile time and maintains output parity with Python (verified in CI).
@@ -166,12 +166,16 @@ humanize-check scan --lang auto --genre docs docs/
 humanize-check fidelity original.md rewritten.md
 ```
 
+### 3. Optional: add your own style
+
+Put your own writing rules in `~/.agents/skills/humanize-multilingual/personal/`. The skill reads `<lang>.md` (for example `en.md`) after the built-in guides and runs `patterns.json` as a second scan, using the same format as [rules/patterns.json](rules/patterns.json). Reinstalling and `--uninstall` both keep this folder, and Git ignores it.
+
 ## Supported languages (`--lang`)
 
 | Language | Code | Localized README | Rule guide | Rules (`patterns.json`) | Key focus |
 | --- | --- | --- | --- | --- | --- |
 | English | `en` | [README.md](README.md) | [rules/en.md](rules/en.md) | 8 | Inflated verbs, copula avoidance, 2025–2026 discourse markers, vague authority, participial tails |
-| Korean | `ko` | [한국어](docs/i18n/README.ko.md) | [rules/ko.md](rules/ko.md) | 12 | `~에 있어서` calques, inanimate subjects, double passives, textbook openers, contrast formulas |
+| Korean | `ko` | [한국어](docs/i18n/README.ko.md) | [rules/ko.md](rules/ko.md) | 17 | `~에 있어서` calques, inanimate subjects, double passives, textbook openers, contrast formulas |
 | Japanese | `ja` | [日本語](docs/i18n/README.ja.md) | [rules/ja.md](rules/ja.md) | 8 | Hedging endings (`ではないでしょうか`), `静かに無視` calques, `〜することができます`, overused `あなた` |
 | Simplified Chinese | `zh-Hans` | [简体中文](docs/i18n/README.zh-Hans.md) | [rules/zh-Hans.md](rules/zh-Hans.md) | 7 | `不是……而是……`, faux-candid openers, buzzwords (`底层逻辑`/`抓手`), `进行+verb`, `在当地` |
 | Traditional Chinese (Taiwan) | `zh-Hant` | [繁體中文](docs/i18n/README.zh-Hant.md) | [rules/zh-Hant.md](rules/zh-Hant.md) | 5 | AI fillers plus 29 PRC-to-Taiwan engineering term guards (`代碼`→`程式碼`, `緩存`→`快取`, etc.) |

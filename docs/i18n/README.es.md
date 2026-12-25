@@ -127,7 +127,7 @@ Por qué cambió: se convirtió el título con dos puntos en una conclusión dir
 ## Qué incluye el repositorio
 
 - [`SKILL.md`](../../SKILL.md): invariantes compartidas de edición y enrutamiento por **9 idiomas × 7 géneros**.
-- [`rules/patterns.json`](../../rules/patterns.json): fuente única de verdad con **78 reglas regex** (11 comunes, incluidas 8 reglas por género, más 67 reglas específicas para los 9 idiomas), compartida entre Python y Rust.
+- [`rules/patterns.json`](../../rules/patterns.json): fuente única de verdad con **83 reglas regex** (11 comunes, incluidas 8 reglas por género, más 72 reglas específicas para los 9 idiomas), compartida entre Python y Rust.
 - [`rules/<lang>.md`](../../rules/es.md) y [`genres/<genre>.md`](../../genres/ui.md): guías originales de estilo para cada idioma y cada género documental.
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py): CLI en Python 3 usando solo la biblioteca estándar, listo para ejecutarse al instante.
 - [`cli/`](../../cli/) (`humanize-check`): CLI independiente en Rust (`regex`, `serde`, `serde_json`) que incrusta `rules/patterns.json` en tiempo de compilación y mantiene paridad exacta de salida con Python (verificada en CI).
@@ -168,14 +168,18 @@ humanize-check scan --lang auto --genre docs docs/
 humanize-check fidelity original.md rewritten.md
 ```
 
+### 3. Opcional: añadir tu propio estilo
+
+Guarda tus reglas de escritura en `~/.agents/skills/humanize-multilingual/personal/`. El skill lee `<idioma>.md` (por ejemplo, `es.md`) después de las guías incluidas y hace un segundo análisis con `patterns.json`, que usa el mismo formato que [`rules/patterns.json`](../../rules/patterns.json). La carpeta se conserva al reinstalar y con `--uninstall`, y Git la ignora.
+
 ## Idiomas admitidos (`--lang`)
 
-El conjunto reúne **78 reglas** en [`rules/patterns.json`](../../rules/patterns.json): **11 reglas comunes** (3 generales y 8 específicas por género) y **67 reglas específicas** repartidas entre los 9 idiomas.
+El conjunto reúne **83 reglas** en [`rules/patterns.json`](../../rules/patterns.json): **11 reglas comunes** (3 generales y 8 específicas por género) y **72 reglas específicas** repartidas entre los 9 idiomas.
 
 | Idioma | Código | README traducido | Guía de reglas | Reglas (`patterns.json`) | Enfoque principal |
 | --- | --- | --- | --- | --- | --- |
 | Inglés | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 8 | Verbos inflados, rodeos de cópula, marcadores de discurso 2025-2026, autoridad vaga, colas de participio |
-| Coreano | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 12 | Calcos `~에 있어서`, sujetos inanimados, pasivas dobles, aperturas de manual, fórmulas de contraste |
+| Coreano | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 17 | Calcos `~에 있어서`, sujetos inanimados, pasivas dobles, aperturas de manual, fórmulas de contraste |
 | Japonés | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 8 | Cierres evasivos (`ではないでしょうか`), calcos `静かに無視`, `〜することができます`, exceso de `あなた` |
 | Chino simplificado | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 7 | `不是……而是……`, falsas aperturas francas, jerga vacía (`底层逻辑`/`抓手`), `进行+verbo`, `在当地` |
 | Chino tradicional (Taiwán) | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 5 | Muletillas de IA y 29 filtros terminológicos China continental a Taiwán (`代碼`→`程式碼`, `緩存`→`快取`) |

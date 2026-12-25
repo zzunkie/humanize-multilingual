@@ -133,7 +133,7 @@ PASS: fidelity invariants preserved.
 ## 套件內容
 
 - [`SKILL.md`](../../SKILL.md)：共用編修不變條件（不憑空新增數據，完整保留程式碼圍欄、Markdown front matter、URL、註腳與 JSON 鍵名）以及 9 語系 × 7 文體路由規則。
-- [`rules/patterns.json`](../../rules/patterns.json)：Python 與 Rust 共用的 **78 條正規表達式規則**單一來源（11 條共通規則，含 8 條文體專屬規則 + 67 條語言專屬規則）。
+- [`rules/patterns.json`](../../rules/patterns.json)：Python 與 Rust 共用的 **83 條正規表達式規則**單一來源（11 條共通規則，含 8 條文體專屬規則 + 72 條語言專屬規則）。
 - [`rules/<lang>.md`](../../rules/zh-Hant.md) 與 [`genres/<genre>.md`](../../genres/ui.md)：各語言與各文件文體的原創潤飾指南。
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py)：僅使用 Python 3 標準函式庫的本機 CLI，無須額外安裝套件即可執行。
 - `cli/` (`humanize-check`)：獨立 Rust CLI（僅相依 `regex`、`serde`、`serde_json`），編譯時直接內嵌 `rules/patterns.json`，並在 CI 中驗證輸出與 Python 版本完全一致。
@@ -174,14 +174,18 @@ humanize-check scan --lang auto --genre docs docs/
 humanize-check fidelity original.md rewritten.md
 ```
 
+### 3. 選用：加入自己的文風
+
+把自己的寫作規則放在 `~/.agents/skills/humanize-multilingual/personal/`。技能讀完內建指南後會讀取 `<語言代碼>.md`（例如 `zh-Hant.md`），再用 `patterns.json` 掃描一次，格式與 [`rules/patterns.json`](../../rules/patterns.json) 相同。重新安裝或執行 `--uninstall` 都會保留這個資料夾，Git 也會忽略它。
+
 ## 支援語言 (`--lang`)
 
-[`rules/patterns.json`](../../rules/patterns.json) 共收錄 **78 條規則**（11 條共通規則，含 8 條文體專屬規則 + 67 條語言專屬規則）：
+[`rules/patterns.json`](../../rules/patterns.json) 共收錄 **83 條規則**（11 條共通規則，含 8 條文體專屬規則 + 72 條語言專屬規則）：
 
 | 語言 | 語系碼 | 在地化 README | 規則指南 | 規則數 | 檢查重點 |
 | --- | --- | --- | --- | --- | --- |
 | English | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 8 | 誇飾動詞、迴避連綴動詞、話語標記、模糊權威引用、句尾分詞構句 |
-| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 12 | `~에 있어서` 直譯、無生物主詞、雙重被動、教科書式開場、對比套語 |
+| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 17 | `~에 있어서` 直譯、無生物主詞、雙重被動、教科書式開場、對比套語 |
 | 日本語 | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 8 | 模糊結尾（`ではないでしょうか`）、`静かに無視` 直譯、`〜することができます`、過度使用 `あなた` |
 | 简体中文 | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 7 | `不是……而是……`、假口語開場、流行黑話（`底层逻辑`/`抓手`）、`进行+动词`、`在当地` |
 | 繁體中文（台灣） | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 5 | AI 套詞與 29 組台灣技術詞彙把關（`代碼`→`程式碼`、`緩存`→`快取`、`進程`→`行程` 等） |

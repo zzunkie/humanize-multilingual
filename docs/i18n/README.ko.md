@@ -131,7 +131,7 @@ PASS: fidelity invariants preserved.
 ## 구성 파일
 
 - [`SKILL.md`](../../SKILL.md): 공통 보존 규칙(숫자 임의 생성 금지, 코드 펜스·Markdown front matter·URL·각주·JSON 키 유지)과 9개 언어 × 7개 장르 라우팅 정의.
-- [`rules/patterns.json`](../../rules/patterns.json): Python과 Rust가 동일하게 읽는 **78개 정규식 규칙**(장르별 규칙 8개를 포함한 공통 11개 + 9개 언어별 67개)의 단일 원본.
+- [`rules/patterns.json`](../../rules/patterns.json): Python과 Rust가 동일하게 읽는 **83개 정규식 규칙**(장르별 규칙 8개를 포함한 공통 11개 + 9개 언어별 72개)의 단일 원본.
 - [`rules/<lang>.md`](../../rules/ko.md) & [`genres/<genre>.md`](../../genres/ui.md): 각 언어와 문서 장르별 원어민 윤문 가이드.
 - [`scripts/check_humanize.py`](../../scripts/check_humanize.py): 외부 패키지 없이 Python 3 표준 라이브러리만으로 바로 실행하는 기본 검사기.
 - `cli/` (`humanize-check`): 컴파일 시 `rules/patterns.json`을 내장하는 독립 실행형 Rust CLI (`regex`, `serde`, `serde_json`만 의존). CI에서 Python 출력과 동등성을 검증합니다.
@@ -172,14 +172,18 @@ humanize-check scan --lang auto --genre docs docs/
 humanize-check fidelity original.md rewritten.md
 ```
 
+### 3. 선택 사항: 내 문체 추가
+
+`~/.agents/skills/humanize-multilingual/personal/`에 자신의 문체 규칙을 넣습니다. 스킬은 기본 가이드를 읽은 뒤 `<언어 코드>.md`(예: `ko.md`)를 읽고, `patterns.json`으로 한 번 더 검사합니다. 형식은 [`rules/patterns.json`](../../rules/patterns.json)과 같습니다. 다시 설치하거나 `--uninstall`을 실행해도 이 폴더는 남으며 Git에도 올라가지 않습니다.
+
 ## 지원 언어 (`--lang`)
 
-공통 규칙 11개(기본 3개 + 장르별 8개)와 언어별 규칙 67개를 합쳐 총 **78개 규칙**이 [`rules/patterns.json`](../../rules/patterns.json)에 정의되어 있습니다.
+공통 규칙 11개(기본 3개 + 장르별 8개)와 언어별 규칙 72개를 합쳐 총 **83개 규칙**이 [`rules/patterns.json`](../../rules/patterns.json)에 정의되어 있습니다.
 
 | 언어 | 코드 | 번역 README | 규칙 가이드 | 규칙 수 | 주요 점검 항목 |
 | --- | --- | --- | --- | --- | --- |
 | English | `en` | [README.md](../../README.md) | [rules/en.md](../../rules/en.md) | 8 | 과장 동사, 계사 회피, 담화 표지, 모호한 권위 인용, 분사구문 꼬리 |
-| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 12 | `~에 있어서` 번역투, 무생물 주어, 이중 피동, 교과서 서론, 대조 공식 |
+| 한국어 | `ko` | [한국어](README.ko.md) | [rules/ko.md](../../rules/ko.md) | 17 | `~에 있어서` 번역투, 무생물 주어, 이중 피동, 교과서 서론, 대조 공식 |
 | 日本語 | `ja` | [日本語](README.ja.md) | [rules/ja.md](../../rules/ja.md) | 8 | 모호한 어미(`ではないでしょうか`), `静かに無視` 직역, `〜することができます`, 과도한 `あなた` |
 | 简体中文 | `zh-Hans` | [简体中文](README.zh-Hans.md) | [rules/zh-Hans.md](../../rules/zh-Hans.md) | 7 | `不是……而是……`, 가짜 구어체 서두, 유행어(`底层逻辑`/`抓手`), `进行+动词`, `在当地` |
 | 繁體中文 (대만) | `zh-Hant` | [繁體中文](README.zh-Hant.md) | [rules/zh-Hant.md](../../rules/zh-Hant.md) | 5 | AI 상투어 및 대만 표준 기술 용어 29종 검사(`代碼`→`程式碼`, `緩存`→`快取` 등) |

@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -47,6 +48,49 @@ class CheckerTests(unittest.TestCase):
                     expected_ids.issubset(found_ids),
                     f"lang={lang}: expected {expected_ids}, got {found_ids}",
                 )
+
+    def test_korean_business_writing_rules(self):
+        flagged = {
+            "호출 한도를 걸었습니다.": "KO-13",
+            "결제 기능을 붙였습니다.": "KO-13",
+            "예약 서비스를 맡아 온 개발자입니다.": "KO-14",
+            "두 번째 방식이 낫다고 봅니다.": "KO-15",
+            "편하게 말씀해 주시면 안내합니다.": "KO-16",
+            "화면이 깨졌을 때, 문의가 밀렸을 때 찾아 주세요.": "KO-16",
+            "오류를 무상 수정하며, 사용료는 실비로 청구됩니다.": "KO-17",
+        }
+        natural = [
+            "호출 한도를 설정했습니다.",
+            "결제 기능을 추가했습니다.",
+            "고객에게 전화를 걸었습니다.",
+            "상자에 스티커를 붙였습니다.",
+            "처음 맡은 프로젝트를 마쳤습니다.",
+            "문의는 메일로 보내 주세요.",
+        ]
+        new_ids = {"KO-13", "KO-14", "KO-15", "KO-16", "KO-17"}
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "ko.md"
+            for text, rule_id in flagged.items():
+                p.write_text(text + "\n", encoding="utf-8")
+                self.assertIn(rule_id, {f.rule_id for f in ch.scan_file(p, "ko", genre_arg="email")}, text)
+            for text in natural:
+                p.write_text(text + "\n", encoding="utf-8")
+                self.assertFalse(new_ids & {f.rule_id for f in ch.scan_file(p, "ko", genre_arg="email")}, text)
+
+    def test_installer_keeps_personal_style(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {**os.environ, "HOME": tmp}
+            root = Path(tmp) / ".agents" / "skills" / "humanize-multilingual"
+            personal = root / "personal" / "ko.md"
+            install = ["bash", str(ROOT / "install.sh")]
+            subprocess.run(install, env=env, check=True, capture_output=True)
+            personal.parent.mkdir()
+            personal.write_text("내 문체\n", encoding="utf-8")
+            subprocess.run(install, env=env, check=True, capture_output=True)
+            self.assertTrue(personal.exists())
+            subprocess.run([*install, "--uninstall"], env=env, check=True, capture_output=True)
+            self.assertTrue(personal.exists())
+            self.assertFalse((root / "SKILL.md").exists())
 
     def test_json_fidelity_catches_key_and_placeholder_drift(self):
         with tempfile.TemporaryDirectory() as tmp:

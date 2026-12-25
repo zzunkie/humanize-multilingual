@@ -1,6 +1,6 @@
 ---
 name: humanize-multilingual
-description: Detect and rewrite AI writing tells, translationese, and mechanical cadence across 9 languages (en, ko, ja, zh-Hans, zh-Hant, es, de, fr, pt-BR) and 7 genres (ui, sns, deck, blog, email, report, docs) while preserving facts, numbers, code, links, Markdown front matter, and JSON keys.
+description: 'Detect and rewrite AI writing tells, translationese, and mechanical cadence across 9 languages (en, ko, ja, zh-Hans, zh-Hant, es, de, fr, pt-BR) and 7 genres (ui, sns, deck, blog, email, report, docs) while preserving facts, numbers, code, links, Markdown front matter, and JSON keys. Use when asked to polish, proofread or remove AI tells from text, including "윤문해줘", "퇴고해줘", "AI 티 없애줘" and "검토만".'
 ---
 
 # humanize-multilingual
@@ -71,7 +71,14 @@ Read the matching genre guide alongside the language guide:
    python3 scripts/check_humanize.py fidelity <original> <rewritten>
    ```
    The fidelity check verifies that numbers, URLs, footnotes, fenced blocks, YAML front matter (`slug`, `date`), and JSON key shapes/placeholders survived the edit. Both `scripts/check_humanize.py` and `humanize-check` accept `--patterns <file>` to load custom rules.
-4. **Optional deep Korean checks:** If you also have local Korean checkers installed (`slop-rewrite` or `im-not-ai`), you can run them alongside `scripts/check_humanize.py`.
+4. **Apply a personal style when one is installed:** `personal/` is optional and belongs to the person who installed the skill. Use it for text they will publish, send or review.
+   - If `personal/<lang>.md` exists, read it after the language and genre guides. It takes precedence over both, but not over the non-negotiable invariants.
+   - If `personal/patterns.json` exists, scan again with it. `--patterns` replaces the built-in rules, so run this in addition to step 3:
+     ```bash
+     python3 scripts/check_humanize.py scan --lang <code|auto> --genre <genre|all> --patterns personal/patterns.json <rewritten>
+     ```
+   - Passing a scan is not enough. Reread the whole text against the personal guide, and never copy its contents into public output.
+5. **Review only ("검토만"):** Report findings with suggested wording and leave the file unchanged.
 
 ## Multi-locale batch tips
 
